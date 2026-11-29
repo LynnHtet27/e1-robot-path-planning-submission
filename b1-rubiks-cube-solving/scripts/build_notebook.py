@@ -149,7 +149,26 @@ md("""
 3. すべて `[OK]` になったら次の関数へ。`[NG]`・`[エラー]` のときは、表示された値を見て直す。
 4. 第7章で実験し、結果を表にまとめて考察する。第9章で発展課題・独自開発を企画する。
 
-> **Kernel を再起動したとき**は、第1章の準備のセルから順に実行し直してください。
+> **Kernel を再起動したとき**は、第1章の準備のセルから順に実行し直してください（「すべて実行」でもかまいません）。
+
+### Notebook と `search.py` の使い方
+
+| 項目 | 内容 |
+| --- | --- |
+| 最初に開くファイル | `B1_rubiks_cube_starter.ipynb`（この Notebook）。上から順に実行する |
+| 学生が編集するファイル | **`search.py`**（Level 1・2 の 8 関数）。Level 3 を選んだら `advanced_search.py`（N×N×N の状態数は `state_space.py` の `states_nxnxn`） |
+| Notebook の中で編集するところ | 第8章の【練習】セル 2 つ（`None` を書きかえる）だけ |
+| 編集しないファイル | `cube.py`・`visualization.py`・`search_common.py`・`benchmark.py`・`checker.py`（教員提供） |
+| つながり方 | Notebook は、同じフォルダの `search.py` などを `import search` で読み込んで実行する。Notebook に関数をコピーする必要はない |
+| 変更を反映させる | `search.py` を**保存（Ctrl+S）してから**、Notebook のセルを実行する。準備のセルで自動読み込み（`%autoreload 2`）を有効にしてあり、【動作確認】セルも最初に `importlib.reload(search)` で読み込み直す |
+| それでも変わらないとき | Notebook の上の「再起動」（Restart）で Kernel を再起動し、「すべて実行」（Run All）で上から実行し直す |
+
+| 課題 | 実装する場所 | 確かめる場所 |
+| --- | --- | --- |
+| B1-L1-1〜L1-4b（5 関数） | `search.py` | Notebook 第5章の【動作確認】、`python -m unittest tests.test_search -v` |
+| B1-L2-1〜L2-3（3 関数） | `search.py` | 第6章の【動作確認】、同じテスト |
+| 第8章の練習（3 か所） | Notebook のセル | 同じセルの確認 |
+| Level 3 | `advanced_search.py`・`state_space.py` | 自分で書くテスト・実験 |
 
 ## 0.6 3 名チームの役割分担の例（固定しすぎない）
 
@@ -199,8 +218,12 @@ if missing:
 else:
     print("[確認] 必要なファイルがそろっています。")
 """)
-md("**【教員提供コード】準備のセル** 教材のモジュールを読み込みます。Kernel を再起動したら、まずこのセルを実行します。")
+md("**【教員提供コード】準備のセル** 教材のモジュールを読み込みます。Kernel を再起動したら、まずこのセルを実行します。"
+   "`%autoreload 2` は、保存した `.py` ファイルの変更を、セルを実行するときに自動で読み込み直す設定です。")
 code("""
+%load_ext autoreload
+%autoreload 2
+
 import importlib
 import json
 

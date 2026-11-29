@@ -73,6 +73,8 @@ cd programming-lab-2026-team-project-1-starter\b1-rubiks-cube-solving
 
 ### 4.2 VS Code で開く
 
+VS Code に、拡張機能 **Python** と **Jupyter**（どちらも Microsoft）を入れておきます（左の「拡張機能」で検索してインストール）。
+
 VS Code の「ファイル」→「フォルダーを開く」で、**`b1-rubiks-cube-solving` フォルダ**（ZIP の場合は `b1-rubiks-cube-starter` フォルダ）を開きます。
 Notebook は、このフォルダにある `.py` ファイルを読み込むので、**このフォルダを開いてください**。
 
@@ -110,6 +112,27 @@ py -3.13 -m venv .venv                                   # 仮想環境 .venv �
 
 最初（何も実装していない状態）は、`tests.test_search` のテストはすべて **skipped（未実装）** になり、Notebook の動作確認は **[未実装]** と表示されます。
 Notebook は、何も実装していなくても最後まで実行できます。
+
+### 4.6 Notebook と `.py` ファイルの連携
+
+| 項目 | 内容 |
+| --- | --- |
+| 最初に開くファイル | `B1_rubiks_cube_starter.ipynb`。上から順に実行する |
+| 学生が編集するファイル | **`search.py`**（Level 1・2 の 8 関数）。Level 3 を選んだら `advanced_search.py`（N×N×N の状態数は `state_space.py` の `states_nxnxn`） |
+| Notebook の中で編集するところ | 第8章の【練習】セル 2 つ（`None` を書きかえる）だけ |
+| 編集しないファイル | `cube.py`・`visualization.py`・`search_common.py`・`benchmark.py`・`checker.py`（教員提供） |
+| つながり方 | Notebook は、同じフォルダの `search.py` などを `import search` で読み込んで実行する。Notebook に関数をコピーする必要はない |
+| 変更を反映させる | `search.py` を**保存（Ctrl+S）してから**、Notebook のセルを実行する。準備のセルで自動読み込み（`%autoreload 2`）を有効にしてあり、【動作確認】セルも最初に `importlib.reload(search)` で読み込み直す |
+| それでも変わらないとき | Notebook の上の「再起動」（Restart）で Kernel を再起動し、「すべて実行」（Run All）で上から実行し直す |
+
+| 課題 | 実装する場所 | 確かめる場所 |
+| --- | --- | --- |
+| B1-L1-1〜L1-4b（5 関数） | `search.py` | Notebook 第5章の【動作確認】、`python -m unittest tests.test_search -v` |
+| B1-L2-1〜L2-3（3 関数） | `search.py` | 第6章の【動作確認】、同じテスト |
+| 第8章の練習（3 か所） | Notebook のセル | 同じセルの確認 |
+| Level 3 | `advanced_search.py`・`state_space.py` | 自分で書くテスト・実験 |
+
+`requirements.txt` で入れる `ipykernel` は、VS Code が Notebook を `.venv` の Python で実行するために必要です。
 
 ## 5. ファイル構成と、提供コード・学生実装コードの区別
 
@@ -238,7 +261,7 @@ Notebook を同時に編集すると Git で衝突しやすいので、コード
 | `ModuleNotFoundError: No module named 'cube'` | VS Code で `b1-rubiks-cube-solving` フォルダを開いているか確認する。Notebook の第1章のセルで作業ディレクトリを確認する |
 | Notebook で Kernel を選べない・`ipykernel` を求められる | `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` を実行し、Kernel に `.venv` を選び直す |
 | `Activate.ps1` が実行ポリシーで拒否される | 有効化しなくてよい。`.\.venv\Scripts\python.exe` を直接使う |
-| `search.py` を直したのに結果が変わらない | ファイルを保存したか確認する。【動作確認】セルは最初に `importlib.reload(search)` で読み込み直している。直らなければ Kernel を再起動して第1章から実行する |
+| `search.py` を直したのに結果が変わらない | ファイルを保存したか確認する（タブに ● があれば未保存）。自動読み込み（`%autoreload 2`）と `importlib.reload(search)` で読み込み直しているが、直らなければ「再起動」（Restart）→「すべて実行」（Run All） |
 | `[未実装]` と表示される | その関数の `raise NotImplementedError` がまだ残っている |
 | `[エラー]` と表示される | 実装に誤りがある（例外の種類とメッセージを読む）。未実装とは違うので、直す必要がある |
 | 探索が終わらない・PC が重くなる | Kernel を中断（■）または再起動する。`max_depth`・`max_nodes` を小さくする |
@@ -254,6 +277,7 @@ Notebook を同時に編集すると Git で衝突しやすいので、コード
 | 環境 | 状況 |
 | --- | --- |
 | Linux（WSL2）、Python 3.12.3 | テストと Notebook の実行を確認済み（教員の開発環境） |
+| Windows ネイティブ、Python 3.12.4 | unittest と `starter.py` の実行を確認済み。**Notebook は未確認** |
 | Windows ネイティブ、Python 3.13 | **未確認**（標準ライブラリだけを使うので動く見込みですが、授業前に確認してください） |
 | Python 3.14、Google Colab | **未確認** |
 

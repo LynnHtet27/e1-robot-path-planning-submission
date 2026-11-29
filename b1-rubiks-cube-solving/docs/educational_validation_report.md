@@ -1,7 +1,10 @@
 # B-1 教育的検証の報告（2026-11-30）
 
 検証環境：WSL2（Linux 6.18、x86_64）、Python 3.12.3（C-1 の既存仮想環境を借用。nbclient 0.11.0・ipykernel 7.4.0）。
-**Windows ネイティブ・Python 3.13／3.14・Google Colab では未検証。**
+Windows ネイティブの Python 3.12.4 では、配布物のコピーで unittest（未実装・参照実装とも成功）と `starter.py` を確認した（Windows 側に ipykernel がないため Notebook は未確認）。
+**Windows ネイティブでの Notebook、Python 3.13／3.14、Google Colab は未検証。**
+
+Notebook と `search.py` の連携：実際のカーネル（jupyter_client）で、保存した `search.py` の変更が、何もしないと反映されず、`importlib.reload(search)` と `%autoreload 2` のどちらでも反映されることを確認した。Notebook は両方を使う。
 
 ## 1. 検証の方法（`scripts/run_reference_check.py --notebook`）
 
@@ -9,8 +12,8 @@
 
 | 状態 | unittest | Notebook |
 | --- | --- | --- |
-| 未実装のまま | 84 件成功（学生課題 108 件の subTest・テストはスキップ）、失敗 0 | 最後まで実行。[OK] 0・[NG] 0・[エラー] 0・[未実装] 79・[スキップ] 6、セルの例外 0（約 2 秒） |
-| 参照実装（solutions/search.py ＋ 練習 3 か所の解答） | 84 件成功、スキップ 0 | [OK] 52・[NG] 0・[エラー] 0・[未実装] 0・[スキップ] 0、セルの例外 0（約 5 秒） |
+| 未実装のまま | 84 メソッドを実行、失敗 0・エラー 0。test_cube 31・test_benchmark 15 の計 46 メソッドが成功。test_search 38 メソッドのうち 32 はメソッドごとスキップ、6 は中の subTest がスキップ（計 76 回）。unittest の表示は `OK (skipped=108)`（108 = 32 + 76 はスキップの回数で、テストの件数ではない） | 最後まで実行。[OK] 0・[NG] 0・[エラー] 0・[未実装] 79・[スキップ] 6、セルの例外 0（約 2 秒） |
+| 参照実装（solutions/search.py ＋ 練習 3 か所の解答） | 84 メソッドすべて成功（スキップ 0、失敗 0、エラー 0） | [OK] 52・[NG] 0・[エラー] 0・[未実装] 0・[スキップ] 0、セルの例外 0（約 5 秒） |
 | 誤りの例 15 種類（solutions/student_mistakes.py） | 15 種類すべて失敗として検出 | 15 種類すべて [NG]・[エラー]・セルの例外のどれかで検出 |
 
 ## 2. 誤りの例と検出
