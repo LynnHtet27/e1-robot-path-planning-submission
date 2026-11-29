@@ -33,8 +33,14 @@ Programming Lab 2026 の Team Project 1 で使う starter code（研究の出発
 
 | Topic | テーマ名 | ディレクトリ | 主なアルゴリズム | README |
 | --- | --- | --- | --- | --- |
-| B1 | ルービックキューブの解法アルゴリズムと計算量の比較 | `b1-rubiks-cube-solving/` | BFS・A* | [README](b1-rubiks-cube-solving/README.md) |
+| B1 | ルービックキューブの解法アルゴリズムと計算量の比較 | `b1-rubiks-cube-solving/` | 状態空間探索（BFS・深さ制限付き DFS・双方向 BFS）、キュー・スタック・ハッシュ（統合 Notebook [`B1_rubiks_cube_starter.ipynb`](b1-rubiks-cube-solving/B1_rubiks_cube_starter.ipynb)） | [README](b1-rubiks-cube-solving/README.md) |
 | B2 | ジグソーパズルの解法と計算量 | `b2-jigsaw-puzzle-solving/` | 全探索・バックトラッキング・Greedy 法 | [README](b2-jigsaw-puzzle-solving/README.md) |
+
+**B1 について：** B1「ルービックキューブの解法アルゴリズムと計算量の比較」は、1 つの Notebook（[`b1-rubiks-cube-solving/B1_rubiks_cube_starter.ipynb`](b1-rubiks-cube-solving/B1_rubiks_cube_starter.ipynb)）を中心に進める自己完結型の教材です。
+3×3×3 キューブのモデル（状態・回転操作・スクランブル・表示）は教員が提供し、学生は `search.py` に完成判定・状態キー・次の状態の生成・経路の復元・**BFS**（Level 1、必須）と、**深さ制限付き DFS**・深さごとの状態数（Level 2、必須）、双方向 BFS（Level 2、選択）を実装します。
+
+学習の流れは、① Level 0（提供コードで状態と回転を理解）→ ② Level 1（BFS まで）→ ③ Level 2（DFS・性能の比較・状態数と計算量の分析）→ ④ Level 3（A*・IDA*・ヒューリスティックなどから選択）とチーム独自開発 → ⑤ 発表 です。
+**教科書サンプルコードは不要です**（標準ライブラリだけで動きます）。始め方は [B1 の README](b1-rubiks-cube-solving/README.md)、課題は [TASKS.md](b1-rubiks-cube-solving/TASKS.md) を読んでください。
 
 ### Team C：情報・セキュリティ・システム
 
@@ -208,7 +214,7 @@ python3 -m unittest discover -s tests -v
 各トピックのコードは `from textbook.bsearch import bin_search` のように import します。この配置にすれば、コードを変更せずに実行できます。
 トピックごとに必要なファイルの一覧・コピーのコマンド例・確認方法は、各トピックの `README.md` の「教科書サンプルコードの準備（GitHub から clone した場合）」にあります。
 
-教科書のコードを使わないトピック（B2・C4・D1・D2・F5）では、配置しなくても `starter.py` と unittest を実行できます。
+教科書のコードを使わないトピック（B1・B2・C4・D1・D2・F5）では、配置しなくても `starter.py` と unittest を実行できます。
 
 ## 12. 著作権上の注意
 
