@@ -17,7 +17,7 @@
 - Git ルートは親のモノレポ（**公開リポジトリ**）。**他のトピックのディレクトリに触れない**（C-1・F-1 は読み取り専用の参照対象）。
   親 README は B1 に関する部分だけを変更する。
 - ディレクトリ名 `b1-rubiks-cube-solving/` と課題名は変えない。
-- 教科書のコードを import・コピーしない（`textbook/` は使わない。ローカルの `textbook/fixed_queue.py` は Git 管理外の教員のファイル）。
+- 教科書のコードを import・コピーしない（`textbook/` は使わない。ローカルの教科書コードは 2026-11-30 に削除済み）。
 - **学生用ファイル（`search.py`・`advanced_search.py`・Notebook・README・TASKS・tests・data）に完成解答を書かない。** 参照実装は `solutions/`（Git 管理外）。
   公開テストに BFS などの完成した探索を書かない（基盤の検証は参照実装で行い、結果を文書に書く）。
 - 学生の関数の数え方（展開・生成・重複・探索候補・訪問済み）は `search.py` の docstring と `search_common.py` が仕様。変えるときはテスト・Notebook・参照実装・誤りの例をそろえて直す。
