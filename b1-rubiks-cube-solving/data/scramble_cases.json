@@ -1,0 +1,215 @@
+{
+  "description": "B-1 テスト用スクランブル。探索関数にはスクランブル後の状態を渡す（操作列を逆にした解は探索の結果ではない）。",
+  "metric": "HTM（90 度・180 度の回転をどちらも 1 手と数える）。操作の集合は cube.default_moves(size)。",
+  "optimal_note": "optimal_htm は教員用参照実装で確かめた最短手数。null は求めていない。",
+  "random_seed": 2026,
+  "cases": [
+    {
+      "id": "solved",
+      "size": 3,
+      "scramble": "",
+      "scramble_length": 0,
+      "optimal_htm": 0,
+      "verified_by": "参照実装の BFS",
+      "purpose": "完成状態（0 手）"
+    },
+    {
+      "id": "one_R",
+      "size": 3,
+      "scramble": "R",
+      "scramble_length": 1,
+      "optimal_htm": 1,
+      "verified_by": "参照実装の BFS",
+      "purpose": "1 回の回転"
+    },
+    {
+      "id": "one_U2",
+      "size": 3,
+      "scramble": "U2",
+      "scramble_length": 1,
+      "optimal_htm": 1,
+      "verified_by": "参照実装の BFS",
+      "purpose": "1 回の回転（180 度）"
+    },
+    {
+      "id": "one_Fp",
+      "size": 3,
+      "scramble": "F'",
+      "scramble_length": 1,
+      "optimal_htm": 1,
+      "verified_by": "参照実装の BFS",
+      "purpose": "1 回の回転（逆回転）"
+    },
+    {
+      "id": "two_R_U",
+      "size": 3,
+      "scramble": "R U",
+      "scramble_length": 2,
+      "optimal_htm": 2,
+      "verified_by": "参照実装の BFS",
+      "purpose": "2 回の回転"
+    },
+    {
+      "id": "two_same_face",
+      "size": 3,
+      "scramble": "R R",
+      "scramble_length": 2,
+      "optimal_htm": 1,
+      "verified_by": "参照実装の BFS",
+      "purpose": "同じ面を 2 回（R2 の 1 手と同じ状態。スクランブルの手数 ≠ 最短手数）"
+    },
+    {
+      "id": "inverse_cancel",
+      "size": 3,
+      "scramble": "R U U'",
+      "scramble_length": 3,
+      "optimal_htm": 1,
+      "verified_by": "参照実装の BFS",
+      "purpose": "逆操作を含む（U U' が打ち消し合う）"
+    },
+    {
+      "id": "opposite_faces",
+      "size": 3,
+      "scramble": "R L R'",
+      "scramble_length": 3,
+      "optimal_htm": 1,
+      "verified_by": "参照実装の BFS",
+      "purpose": "向かい合う面（R と L は順番を入れ替えても同じ。最短は 1 手）"
+    },
+    {
+      "id": "three_R_U_Fp",
+      "size": 3,
+      "scramble": "R U F'",
+      "scramble_length": 3,
+      "optimal_htm": 3,
+      "verified_by": "参照実装の BFS",
+      "purpose": "3 回の回転"
+    },
+    {
+      "id": "three_F_R2_Up",
+      "size": 3,
+      "scramble": "F R2 U'",
+      "scramble_length": 3,
+      "optimal_htm": 3,
+      "verified_by": "参照実装の BFS",
+      "purpose": "異なる面の 3 回の回転"
+    },
+    {
+      "id": "three_opposite_pair",
+      "size": 3,
+      "scramble": "U' F' B",
+      "scramble_length": 3,
+      "optimal_htm": 3,
+      "verified_by": "参照実装の BFS",
+      "purpose": "向かい合う面（F と B）を含む 3 手。単純な visited の DFS が深さ 3 の解を見落とす例"
+    },
+    {
+      "id": "four_sexy",
+      "size": 3,
+      "scramble": "R U R' U'",
+      "scramble_length": 4,
+      "optimal_htm": 4,
+      "verified_by": "参照実装の BFS",
+      "purpose": "4 回の回転（よく使われる手順）"
+    },
+    {
+      "id": "four_mixed",
+      "size": 3,
+      "scramble": "R U F' D2",
+      "scramble_length": 4,
+      "optimal_htm": 4,
+      "verified_by": "参照実装の BFS",
+      "purpose": "4 回の回転"
+    },
+    {
+      "id": "five_mixed",
+      "size": 3,
+      "scramble": "R U F' D2 L",
+      "scramble_length": 5,
+      "optimal_htm": 5,
+      "verified_by": "参照実装の双方向 BFS",
+      "purpose": "5 回の回転（既定のノード数制限では BFS が打ち切られる）"
+    },
+    {
+      "id": "six_mixed",
+      "size": 3,
+      "scramble": "R U F' D2 L B'",
+      "scramble_length": 6,
+      "optimal_htm": 6,
+      "verified_by": "参照実装の双方向 BFS",
+      "purpose": "6 回の回転（深さ制限・ノード数制限の実験用）"
+    },
+    {
+      "id": "random8_seed2026",
+      "size": 3,
+      "scramble": "D R' B' D L' B2 F' B2",
+      "scramble_length": 8,
+      "optimal_htm": 6,
+      "verified_by": "参照実装の双方向 BFS",
+      "purpose": "seed 2026 のランダムな 8 手（ノード数制限に達する実験用。最短は 8 手より短い）"
+    },
+    {
+      "id": "2x2_three",
+      "size": 2,
+      "scramble": "R U F'",
+      "scramble_length": 3,
+      "optimal_htm": 3,
+      "verified_by": "参照実装の BFS",
+      "purpose": "2×2×2 の 3 回の回転"
+    },
+    {
+      "id": "2x2_four_sexy",
+      "size": 2,
+      "scramble": "R U R' U'",
+      "scramble_length": 4,
+      "optimal_htm": 4,
+      "verified_by": "参照実装の BFS",
+      "purpose": "2×2×2 の 4 回の回転"
+    },
+    {
+      "id": "2x2_bibfs_layer",
+      "size": 2,
+      "scramble": "F' R2 F2",
+      "scramble_length": 3,
+      "optimal_htm": 3,
+      "verified_by": "参照実装の BFS",
+      "purpose": "2×2×2 の 3 手。双方向 BFS を 1 状態ずつ交互に広げると、4 手の解を返してしまう例"
+    },
+    {
+      "id": "2x2_random6_seed2026",
+      "size": 2,
+      "scramble": "R' U2 F2 R' U F2",
+      "scramble_length": 6,
+      "optimal_htm": 6,
+      "verified_by": "参照実装の BFS",
+      "purpose": "2×2×2、seed 2026 のランダムな 6 手"
+    }
+  ],
+  "same_state_pairs": [
+    {
+      "a": "R R",
+      "b": "R2",
+      "note": "同じ面の 90 度 2 回と 180 度"
+    },
+    {
+      "a": "R L",
+      "b": "L R",
+      "note": "向かい合う面は順番を入れ替えても同じ"
+    },
+    {
+      "a": "U D'",
+      "b": "D' U",
+      "note": "向かい合う面は順番を入れ替えても同じ"
+    },
+    {
+      "a": "R U U'",
+      "b": "R",
+      "note": "逆操作は打ち消し合う"
+    },
+    {
+      "a": "R U R' U' R U R' U' R U R' U' R U R' U' R U R' U' R U R' U'",
+      "b": "",
+      "note": "R U R' U' を 6 回くり返すと完成状態に戻る"
+    }
+  ]
+}
