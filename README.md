@@ -47,7 +47,7 @@ Programming Lab 2026 の Team Project 1 で使う starter code（研究の出発
 | Topic | テーマ名 | ディレクトリ | 主なアルゴリズム | README |
 | --- | --- | --- | --- | --- |
 | C1 | サイバー攻撃の検出 ― ネットワーク・Web・API・システムを対象としたセキュリティ監視システムの開発 | `c1-web-attack-detection/` | 探索・集計（リスト・辞書・集合）、文字列処理、閾値による検出 | [README](c1-web-attack-detection/README.md) |
-| C2 | サイバー攻撃・障害に強いネットワーク構造の設計 | `c2-network-resilience/` | BFS・DFS | [README](c2-network-resilience/README.md) |
+| C2 | サイバー攻撃・障害に強いネットワーク構造の設計 | `c2-network-resilience/` | BFS・DFS・連結成分、障害シミュレーション（統合 Notebook [`C2_network_resilience_starter.ipynb`](c2-network-resilience/C2_network_resilience_starter.ipynb)） | [README](c2-network-resilience/README.md) |
 | C3 | RSA 暗号の仕組みと計算量 | `c3-rsa-cryptography/` | ユークリッドの互除法・拡張ユークリッド法・べき乗剰余 | [README](c3-rsa-cryptography/README.md) |
 | C4 | ブロックチェーンの仕組みと計算量 | `c4-blockchain-algorithms/` | SHA-256・Merkle Tree | [README](c4-blockchain-algorithms/README.md) |
 | C5 | EC サイトの商品検索・在庫管理 | `c5-ecommerce-search-inventory/` | 線形探索・二分探索・ソート | [README](c5-ecommerce-search-inventory/README.md) |
@@ -62,6 +62,13 @@ Programming Lab 2026 の Team Project 1 で使う starter code（研究の出発
 
 学習の流れは、① 基本プログラムの完成（Level 1、必須）→ ② アルゴリズム・検出方法の改良（Level 2、推奨）→ ③ チーム独自の機能開発（必須）→ ④ 評価・成果発表 です。
 始め方は [C1 の README](c1-web-attack-detection/README.md)、課題と評価は [TASKS.md](c1-web-attack-detection/TASKS.md) を読んでください。Level 1・2 は Python の標準ライブラリだけで動き、教科書サンプルコードは不要です。
+
+**C2 について：** C2「サイバー攻撃・障害に強いネットワーク構造の設計」（Network Resilience）は、1 つの Notebook（[`c2-network-resilience/C2_network_resilience_starter.ipynb`](c2-network-resilience/C2_network_resilience_starter.ipynb)）で進める自己完結型の教材です。
+ネットワークをグラフとして表し、ノード・エッジの障害で接続性がどう低下するか、どの構造が障害に強いか、どう回復させるとよいかを、合成ネットワークでシミュレーションします（C1 の攻撃検出とは別の課題です）。
+学生は Notebook の中で、隣接リスト・次数・**BFS・DFS**・連結成分・最大連結成分・ノード/エッジの除去（Level 1、必須）と、ランダム障害と次数の大きいノードの障害（標的型の抽象モデル）の順番・耐障害性の指標・障害の曲線（Level 2、必須 4 関数）を実装し、ネットワーク構造の比較と Benchmark を行います。エッジ障害・グラフの要約などは選択課題です。
+
+学習の流れは、① Level 0（小さなネットワークで理解）→ ② Level 1（探索と連結成分）→ ③ Level 2（障害シミュレーションと構造の比較）→ ④ チーム独自開発（必須）と Level 3（回復・冗長経路・重要ノードなどから選択）→ ⑤ 発表 です。
+**教科書サンプルコードは不要です**（必要なパッケージは ipykernel と matplotlib だけ）。始め方は [C2 の README](c2-network-resilience/README.md)、課題は [TASKS.md](c2-network-resilience/TASKS.md) を読んでください。
 
 ### Team D：社会インフラ・最適化
 
@@ -117,7 +124,7 @@ Programming Lab 2026 の Team Project 1 で使う starter code（研究の出発
 | B1 | ルービックキューブの解法アルゴリズムと計算量の比較 ※4 | ★★★★☆ | ★★★☆☆ | ★★★☆☆ |
 | B2 | ジグソーパズルの解法と計算量 | ★★★☆☆ | ★★★☆☆ | ★★★☆☆ |
 | C1 | サイバー攻撃の検出（担当する 1 テーマ）※3 | ★★☆☆☆ | ★★☆☆☆ | ★★★☆☆ |
-| C2 | サイバー攻撃・障害に強いネットワーク構造の設計 | ★★★☆☆ | ★★☆☆☆ | ★★★☆☆ |
+| C2 | サイバー攻撃・障害に強いネットワーク構造の設計 ※5 | ★★★☆☆ | ★★★☆☆ | ★★★☆☆ |
 | C3 | RSA 暗号の仕組みと計算量 | ★★★★☆ | ★★☆☆☆ | ★★★☆☆ |
 | C4 | ブロックチェーンの仕組みと計算量 | ★★★☆☆ | ★★☆☆☆ | ★★★☆☆ |
 | C5 | EC サイトの商品検索・在庫管理 | ★★☆☆☆ | ★★☆☆☆ | ★★★☆☆ |
@@ -139,6 +146,7 @@ Programming Lab 2026 の Team Project 1 で使う starter code（研究の出発
 ※2 G1・G2 は補遺トピックです（14 章）。
 ※3 C1 は Core Research の代わりに、Level 1（必須）とチーム独自の機能開発（必須）を基準にしています。5 テーマのどれを選んでも、作業量はほぼ同じになるように作っています。
 ※4 B1 は Core Research の代わりに、Level 1（BFS までの 5 関数）と Level 2 の必須課題（深さ制限付き DFS・深さごとの状態数・性能の比較）を基準にしています。
+※5 C2 は Core Research の代わりに、Level 1（10 関数）・Level 2 の必須 4 関数・チーム独自開発（必須）を基準にしています。
 
 ### この表の読み方
 
@@ -215,7 +223,7 @@ python3 -m unittest discover -s tests -v
 各トピックのコードは `from textbook.bsearch import bin_search` のように import します。この配置にすれば、コードを変更せずに実行できます。
 トピックごとに必要なファイルの一覧・コピーのコマンド例・確認方法は、各トピックの `README.md` の「教科書サンプルコードの準備（GitHub から clone した場合）」にあります。
 
-教科書のコードを使わないトピック（B1・B2・C4・D1・D2・F5）では、配置しなくても `starter.py` と unittest を実行できます。
+教科書のコードを使わないトピック（B1・B2・C2・C4・D1・D2・F5）では、配置しなくても `starter.py` と unittest を実行できます。
 
 ## 12. 著作権上の注意
 
