@@ -1,0 +1,25 @@
+# B-1 開発状況
+
+| 項目 | 状況 |
+| --- | --- |
+| ブランチ | `feature/b1-self-contained-starter`（main `a0cabb8` から） |
+| Phase 0 監査 | 完了（`docs/textbook_dependency_audit.md`） |
+| Phase 1 キューブ基盤 | 完了（`cube.py`・`visualization.py`、`tests/test_cube.py` 31 件） |
+| Phase 2 Notebook・学生課題 | 完了（`B1_rubiks_cube_starter.ipynb` 108 セル、`search.py` 8 関数、`advanced_search.py`） |
+| Phase 3 性能評価・検証 | 完了（`benchmark.py`、参照実装・誤りの例 15 種類、`docs/educational_validation_report.md`） |
+| Phase 4 配布物・文書 | 完了（README・TASKS・ZIP・親 README の B1 部分） |
+| push・PR・main へのマージ | **未実施**（教員の確認後） |
+
+## 残っていること（教員の判断・確認が必要）
+
+1. Windows ネイティブ・Python 3.13 での動作確認（未検証）。Python 3.14・Google Colab も未検証。
+2. TASKS.md・README の【教員記入】（期限・発表・配点・評価基準・提出形式・生成 AI）。
+3. 公開履歴（`7e2966d`）にある 2×2×2 版 BFS の完成実装の扱い（履歴は書き換えていない）。
+4. 親 README の難易度表（4.1 章）の B1 の★は変更していない。BFS が学生実装になったため、実装難易度（★★☆☆☆）を見直すかどうか。
+5. ローカルの `textbook/fixed_queue.py`（Git 管理外の教科書コード）は残してある。B-1 では使わないので、不要なら教員が削除する。
+6. 学生による試行（作業時間・難易度）は未実施。
+
+## 再開するとき
+
+`CLAUDE.md` → このファイル → `docs/algorithm_design.md` の順に読む。
+変更後の確認：`scripts/build_notebook.py` → `python3 -m unittest discover -s tests` → `scripts/run_reference_check.py --notebook`（約 2 分）→ `scripts/build_student_package.py --force`。

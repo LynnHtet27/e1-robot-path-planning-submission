@@ -1,150 +1,181 @@
-# B1：探索アルゴリズム
-#
-# Core     ：幅優先探索（BFS）… 実装済み
-# Advanced ：双方向BFS、A*、IDA* … 学生が実装する（下の TODO を参照）
-#
-# BFS のキューには、教科書 第4章の FixedQueue（リングバッファによる固定長キュー）を使う。
-#   - FixedQueue は満杯で enque すると例外 FixedQueue.Full を送出する（データは黙って消えない）。
-#   - この BFS では、1つの状態をキューに入れるのは「初めて見つけたとき」の1回だけで、
-#     見つけた状態の数は max_states 以下に制限している。
-#     そのため、容量 max_states のキューが満杯になることはない。
-#   - 教科書の Queue（deque(maxlen) 版）は、満杯のとき先頭のデータを黙って捨てるため、
-#     未探索の状態が失われる危険がある。BFS には使わない。
+"""B-1：探索アルゴリズム（【学生実装課題】このファイルを編集する）
 
-import time
+TODO の関数を、上から順に実装してください。各関数の説明（docstring）が仕様です。
+実装したら、Notebook の【動作確認】セル、または次のコマンドで確かめます。
+    python -m unittest tests.test_search -v
 
-from textbook.fixed_queue import FixedQueue
+  Level 1（必須）
+    B1-L1-1  is_solved(state)                    完成状態の判定
+    B1-L1-2  state_key(state)                    状態キー（set・dict のキー）
+    B1-L1-3  successors(state, moves)            探索候補（次の状態）の生成
+    B1-L1-4a reconstruct_path(parent, goal_key)  探索経路の復元
+    B1-L1-4b bfs(start, ...)                     幅優先探索（BFS）
+  Level 2
+    B1-L2-1  depth_limited_dfs(start, ...)       深さ制限付き深さ優先探索（DFS）  … 必須
+    B1-L2-2  bidirectional_bfs(start, ...)       双方向 BFS                        … 選択
+    B1-L2-3  count_states_by_depth(start, ...)   深さごとの状態数                  … 必須
+
+使ってよいもの：Python の標準ライブラリ、cube.py、search_common.py。
+cube.py の関数は「状態を変更せずに新しい状態を返す」ので、そのまま使ってかまいません。
+"""
+
+from collections import deque          # BFS のキューに使う（popleft() で先頭を取り出す）
 
 import cube
+from search_common import (DEFAULT_MAX_DEPTH, DEFAULT_MAX_NODES, DEFAULT_TIMEOUT, DEPTH_LIMIT,
+                           NOT_FOUND, SOLVED, SearchMonitor, check_limits)
 
 
-def bfs(start, moves=cube.MOVE_NAMES, max_states=200_000):
-    """start から完成状態までの最短手順を幅優先探索で求める。
+# ======================================================================
+# Level 1
+# ======================================================================
+def is_solved(state):
+    """B1-L1-1：完成状態かどうかを判定する
 
-    引数
-        start      : 開始状態
-        moves      : 使ってよい操作の一覧
-        max_states : 訪問する状態数の上限（これを超えそうになったら探索を打ち切る）
-
-    戻り値（dict）
-        status       : "solved"（解けた）/ "limit"（上限で打ち切り＝未解決）/
-                       "no_solution"（到達できる状態をすべて調べたが解がない）
-        solution     : 解の操作列（solved のときのみ。それ以外は None）
-        expanded     : 展開ノード数（キューから取り出して次の状態を調べた回数）
-        visited      : 訪問状態数（一度でも見つけた状態の数）
-        max_frontier : キューに同時に入っていた状態の最大数
-        time         : 探索時間（秒）
+    入力: state … キューブの状態（タプルまたはリスト。2×2×2 でも 3×3×3 でもよい）
+    出力: True（6 つの面がすべて、それぞれ 1 色だけ）/ False
+    例:   is_solved(cube.solved_state())          → True
+          is_solved(cube.scramble("R"))           → False
+    条件: state を変更しない。cube.face_stickers(state, face) が使える。
     """
-    start_time = time.perf_counter()
-    goal = cube.solved_state()
-
-    queue = FixedQueue(max_states)
-    visited = {start}                # 訪問済みの状態（set）
-    parent = {start: None}           # 状態 → (1つ前の状態, そこからの操作)
-    expanded = 0
-    max_frontier = 1
-
-    if start == goal:
-        status = "solved"
-    else:
-        status = "searching"
-        queue.enque(start)
-
-    while status == "searching" and not queue.is_empty():
-        state = queue.deque()
-        expanded += 1
-
-        for move, child in cube.next_states(state, moves):
-            if child in visited:
-                continue
-            if len(visited) >= max_states:
-                status = "limit"     # 上限に達した：未解決として打ち切る
-                break
-            visited.add(child)
-            parent[child] = (state, move)
-            if child == goal:
-                status = "solved"
-                break
-            queue.enque(child)
-
-        max_frontier = max(max_frontier, len(queue))
-
-    if status == "searching":
-        status = "no_solution"       # キューが空になった＝到達できる状態をすべて調べた
-
-    solution = None
-    if status == "solved":
-        solution = _reconstruct_path(parent, goal)
-
-    return {
-        "status": status,
-        "solution": solution,
-        "expanded": expanded,
-        "visited": len(visited),
-        "max_frontier": max_frontier,
-        "time": time.perf_counter() - start_time,
-    }
+    # TODO：6 つの面（cube.FACES）について、その面のステッカーが 1 色だけかを調べる
+    raise NotImplementedError("学生実装課題")
 
 
-def _reconstruct_path(parent, goal):
-    """parent をゴールから開始状態までたどり、操作列を復元する"""
-    path = []
-    state = goal
-    while parent[state] is not None:
-        state, move = parent[state]
-        path.append(move)
-    path.reverse()
-    return path
+def state_key(state):
+    """B1-L1-2：状態を、set や dict のキーにできる形（状態キー）に変換する
 
-
-# ------------------------------------------------------------
-# Advanced Research：学生が実装する探索アルゴリズム
-# ------------------------------------------------------------
-# 比較のため、bfs() と同じ形の戻り値（status, solution, expanded, visited,
-# max_frontier, time）を返すように作ると、結果を表にまとめやすい。
-
-def bidirectional_bfs(start, moves=cube.MOVE_NAMES, max_states=200_000):
-    """TODO（Advanced C）：双方向BFS
-
-    - 開始状態からの前向き探索と、完成状態からの後ろ向き探索を交互に進める
-      （後ろ向きの1手は、操作の逆操作 cube.inverse_move() で考える）
-    - 2つの探索のフロンティアが出会った状態で、経路をつなぐ
-    - 両側の parent をたどって操作列を復元する（後ろ側は逆操作に直す）
-    - 一方向の bfs() と、展開ノード数・訪問状態数・時間を比較する
+    入力: state … キューブの状態（タプルまたはリスト。各ステッカーは 1 文字の色）
+    出力: ハッシュ可能な値（同じ状態なら同じキー、違う状態なら違うキー）
+    例:   state_key(cube.scramble("R R")) == state_key(cube.scramble("R2"))   → True
+          state_key(list(cube.solved_state())) == state_key(cube.solved_state()) → True
+    条件: リスト（list）は set に入れられない（ハッシュ可能でない）。リストで渡されても動くようにする。
     """
-    raise NotImplementedError("双方向BFSは学生の課題です")
+    # TODO：タプルにする、または 1 つの文字列にまとめる
+    raise NotImplementedError("学生実装課題")
 
 
-def heuristic(state):
-    """TODO（Advanced C）：A* / IDA* 用のヒューリスティック関数 h(n)
+def successors(state, moves):
+    """B1-L1-3：1 回の操作で移れる次の状態（探索候補）を生成する
 
-    - 完成状態までの残り手数の「見積もり」を返す
-    - 最短解を保証したい場合は、実際の残り手数を超えない（許容的な）値にすること
-    - 例：位置や向きが正しくないコーナーの数をもとに考える
-      （1手で最大何個のコーナーが動くかを考えないと、許容性は保証できない）
+    入力: state … キューブの状態
+          moves … 使ってよい操作のリスト（例: cube.default_moves(3) の 18 種類）
+    出力: (操作, 次の状態) のタプルのリスト。moves と同じ順番。
+    例:   successors(cube.solved_state(), ["R", "U"])
+            → [("R", Rを回した状態), ("U", Uを回した状態)]
+    条件: state を変更しない。
     """
-    raise NotImplementedError("ヒューリスティック関数は学生の課題です")
+    # TODO：moves の操作を 1 つずつ cube.apply_move で適用する
+    raise NotImplementedError("学生実装課題")
 
 
-def a_star(start, moves=cube.MOVE_NAMES, max_states=200_000):
-    """TODO（Advanced C）：A* 探索
+def reconstruct_path(parent, goal_key):
+    """B1-L1-4a：探索経路（開始状態から goal_key までの操作の列）を復元する
 
-    - g(n)：開始状態からの手数
-    - h(n)：heuristic(n)
-    - f(n) = g(n) + h(n) が小さい状態から優先して展開する
-    - 優先度付きキューには heapq モジュールが使える
-    - h(n) が常に 0 のときは BFS（均一コスト探索）と同じ動きになることを確認する
+    入力: parent   … dict。parent[キー] = (1 つ前の状態のキー, そこで使った操作)。
+                     開始状態だけは parent[開始状態のキー] = None。
+          goal_key … たどり始める状態のキー
+    出力: 操作のリスト（開始状態 → goal_key の順）
+    例:   parent = {"S": None, "A": ("S", "R"), "B": ("A", "U")}
+          reconstruct_path(parent, "B") → ["R", "U"]
+          reconstruct_path(parent, "S") → []
+    条件: parent を変更しない。
     """
-    raise NotImplementedError("A*は学生の課題です")
+    # TODO：goal_key から parent をさかのぼり、最後に順番を直す
+    raise NotImplementedError("学生実装課題")
 
 
-def ida_star(start, moves=cube.MOVE_NAMES, max_depth=14):
-    """TODO（Advanced C）：IDA*（反復深化A*）
+def bfs(start, moves=None, max_depth=DEFAULT_MAX_DEPTH, max_nodes=DEFAULT_MAX_NODES,
+        timeout_seconds=DEFAULT_TIMEOUT):
+    """B1-L1-4b：幅優先探索（BFS）で、start から完成状態までの最短の操作列を探す
 
-    - f(n) = g(n) + h(n) の上限（しきい値）を決めて、深さ優先探索（再帰）を行う
-    - しきい値を超えた枝は打ち切り（枝刈り）、次の反復ではしきい値を増やす
-    - 訪問済みの set を持たないため、メモリ使用量が小さい
-    - 教科書 第5章（再帰的アルゴリズム）の考え方が参考になる
-    - BFS・A* とメモリ使用量（最大保持状態数）を比較する
+    入力: start           … 開始状態（スクランブルされた状態。スクランブルの操作列ではない）
+          moves           … 使ってよい操作のリスト。None なら cube.default_moves(cube.cube_size(start))
+          max_depth       … 深さ制限（これより長い操作列は探さない）
+          max_nodes       … 生成状態数の上限
+          timeout_seconds … 時間の上限（秒）
+    出力: SearchResult（search_common.py）… monitor.finish(...) の戻り値をそのまま返す
+
+    手順と数え方（テストはこの数え方で確かめる）:
+      1. check_limits(max_depth, max_nodes, timeout_seconds) で制限を確かめる。
+         monitor = SearchMonitor("BFS", max_nodes, timeout_seconds) を作る。
+      2. start が完成状態なら、monitor.finish(SOLVED, [], visited=1) を返す。
+      3. キュー（collections.deque）に (start, 0) を入れる。0 は深さ（開始状態からの手数）。
+         parent に開始状態を記録する（parent[state_key(start)] = None）。
+      4. キューが空になるまで、次をくり返す。
+         a. reason = monitor.stop_reason() が None でなければ、monitor.finish(reason, visited=len(parent)) を返す。
+         b. キューの**先頭**から (state, depth) を取り出す（FIFO）。
+         c. depth が max_depth に達していたら、展開しない（深さ制限にかかったことを覚えておく）。
+         d. monitor.on_expand(depth)。successors で次の状態を作り、1 つ作るごとに monitor.on_generate()。
+            - parent にすでにある状態は、monitor.on_duplicate() を呼んで飛ばす。
+            - 新しい状態は parent に記録し、完成状態なら、経路を復元して
+              monitor.finish(SOLVED, 経路, visited=len(parent)) を返す（生成したときに判定する）。
+            - 完成状態でなければ、(次の状態, depth + 1) をキューの末尾に入れる。
+         e. 展開が終わったら monitor.on_frontier(len(キュー))。
+      5. キューが空になったら、深さ制限にかかったことがあれば DEPTH_LIMIT、なければ NOT_FOUND で
+         monitor.finish(..., visited=len(parent)) を返す。
     """
-    raise NotImplementedError("IDA*は学生の課題です")
+    # TODO：上の手順のとおりに実装する
+    raise NotImplementedError("学生実装課題")
+
+
+# ======================================================================
+# Level 2
+# ======================================================================
+def depth_limited_dfs(start, moves=None, max_depth=DEFAULT_MAX_DEPTH, max_nodes=DEFAULT_MAX_NODES,
+                      timeout_seconds=DEFAULT_TIMEOUT):
+    """B1-L2-1（必須）：深さ制限付き深さ優先探索（DFS）で、完成状態までの操作列を探す
+
+    入力・出力: bfs と同じ（monitor の名前は "DFS"）。見つかる解は**最短とは限らない**。
+    手順と数え方:
+      - スタック（Python のリスト。append で積み、pop で**最後**から取り出す。LIFO）に
+        (状態, 深さ, そこまでの操作のリスト) を入れて探索する。
+      - 訪問済みの管理には best_depth（dict：状態キー → その状態に到達した**最も浅い深さ**）を使う。
+        生成した状態がすでに best_depth にあり、その深さが今の深さ以下なら、on_duplicate() を呼んで飛ばす。
+        **今より深い深さで記録されている場合は、飛ばさずに記録を更新して、もう一度調べる。**
+        （単純な visited の set で一度見た状態をすべて飛ばすと、浅い経路から来たときに調べ直せず、
+          深さ制限の中にある解を見落とすことがある。）
+      - 開始状態の扱い、制限の確かめ方、on_expand・on_generate・on_frontier の呼び方、
+        完成状態の判定（生成したときに判定する）、終わったときの status は bfs と同じ。
+        visited には len(best_depth) を渡す。
+    """
+    # TODO
+    raise NotImplementedError("学生実装課題")
+
+
+def bidirectional_bfs(start, moves=None, max_depth=8, max_nodes=DEFAULT_MAX_NODES,
+                      timeout_seconds=DEFAULT_TIMEOUT):
+    """B1-L2-2（選択）：双方向 BFS（開始状態側と完成状態側の両方から探索する）
+
+    入力・出力: bfs と同じ（monitor の名前は "BiBFS"）。max_depth は解の長さの上限。
+    条件:
+      - moves のどの操作についても、その逆操作が moves に含まれていること（含まれていなければ ValueError）。
+        このとき、完成状態側の探索でも successors(state, moves) が使える。
+        完成状態側で操作 m を使って state → child に進んだときは、child から state へは逆操作
+        cube.inverse_move(m) で戻れる。
+      - 両側の parent（dict）を別々に持つ。探索は**1 層（同じ深さの状態すべて）ずつ**進め、
+        探索候補が少ない側を先に広げる。
+      - 生成した状態が反対側の parent にあれば、両側の探索がつながった（出会った）。
+        **その層を最後まで調べて**、つながった経路のうち最も短いものを選ぶ（最短性を保つため）。
+      - 解の操作列 = 開始状態からつながった状態までの操作 + つながった状態から完成状態までの逆操作。
+      - 両側の深さの合計が max_depth に達したら DEPTH_LIMIT、どちらかの候補が空になったら NOT_FOUND。
+      - visited には 両側の parent の大きさの合計を渡す。展開・生成・重複の数え方は bfs と同じ。
+    """
+    # TODO
+    raise NotImplementedError("学生実装課題")
+
+
+def count_states_by_depth(start, moves=None, max_depth=3, max_nodes=DEFAULT_MAX_NODES):
+    """B1-L2-3（必須）：開始状態から、ちょうど d 手（最短）で到達できる状態の数を、深さごとに数える
+
+    入力: start … 開始状態  moves … 操作のリスト（None なら cube.default_moves）
+          max_depth … 何手まで数えるか  max_nodes … 記録する状態の数の上限
+    出力: リスト counts。counts[d] = 最短 d 手で到達できる、互いに異なる状態の数（d = 0, 1, ..., max_depth）
+    例:   count_states_by_depth(cube.solved_state(), max_depth=2) → [1, 18, 243]
+          （3×3×3、18 種類の操作。探索木のノード数 1, 18, 18×18 = 324 とは一致しない）
+    条件: 1 層ずつ数える。記録した状態の数が max_nodes を超えたら、その層は途中なので数に入れず、
+          それまでに数え終わった層だけのリスト（max_depth + 1 より短い）を返す。
+          途中で新しい状態がなくなったら、その後の層は 0 とする。
+    """
+    # TODO
+    raise NotImplementedError("学生実装課題")
