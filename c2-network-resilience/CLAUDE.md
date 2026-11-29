@@ -15,9 +15,9 @@ Claude Code でこのディレクトリを開発するときのルール。作�
 ## ルール
 
 - Git ルートは親のモノレポ（**公開リポジトリ**）。**他のトピックに触れない**（C-1・F-1・B-1 は読み取り専用の参照対象）。親 README は C2 の部分だけ変更する。
-- ディレクトリ名・課題名は変えない。旧教材は `legacy/`（教科書依存・完成コードを含む。配布しない。削除は教員の判断）。
+- ディレクトリ名・課題名は変えない。旧教材（教科書依存・完成コード）は 2026-11-30 に削除した（初回コミット `7e2966d` の `c2-network-resilience/` から復元できる。`docs/teacher_guide.md`）。
 - **教材の正本は `scripts/build_notebook.py`**。ipynb を直接編集しない（再生成し、出力を含めずにコミットする）。
-- 学生実装課題（19 関数）は **Notebook の中**。セルは「# 【学生実装課題：Level N】C2-…」で始め、関数の定義だけを書く（`tests/notebook_tasks.py` がこのセルだけを実行してテストする）。
+- 学生実装課題（19 関数、**必須 14**：Level 1 の 10 ＋ Level 2 の random_failure_order・degree_attack_order・resilience_metrics・node_failure_curve。選択 5）は **Notebook の中**。必須の関数・実験が選択の関数に依存しないこと（`run_reference_check.py` の 2b で確認）。セルは「# 【学生実装課題：Level N】C2-…」で始め、関数の定義だけを書く（`tests/notebook_tasks.py` がこのセルだけを実行してテストする）。
 - 学生用ファイル（Notebook・README・TASKS・tests・netdata などの教員提供モジュール）に完成解答を書かない。
   **公開テストに隣接リストを作るコードなどを書かない**：期待値は `tests/data/expected_graphs.json`（NetworkX で作成、`scripts/build_test_expectations.py`）か手計算の値を使う。
 - 参照実装・誤りの例は `solutions/`（Git 管理外）。動作確認は `netcheck.check`（NotImplementedError だけを [未実装]、引数の書き換えは [NG]）。

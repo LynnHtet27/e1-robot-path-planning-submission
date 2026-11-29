@@ -211,6 +211,17 @@ def list_networks(size="tiny"):
     return sorted(p.name[:-len("_nodes.csv")] for p in (DATA_DIR / size).glob("*_nodes.csv"))
 
 
+def edge_stats(nodes, edges):
+    """(nodes, edges) から、ノード数・エッジ数・平均次数・最大次数・孤立ノード数を数える（隣接リストは使わない）"""
+    count = {v: 0 for v in nodes}
+    for u, v in edges:
+        count[u] += 1
+        count[v] += 1
+    n, m = len(nodes), len(edges)
+    return {"nodes": n, "edges": m, "average_degree": 2 * m / n if n else 0.0,
+            "max_degree": max(count.values(), default=0), "isolated": sum(1 for d in count.values() if d == 0)}
+
+
 def describe(nodes, edges):
     """(nodes, edges) のノード数・エッジ数・平均次数を 1 行の文字列にする（隣接リストは使わない）"""
     n, m = len(nodes), len(edges)

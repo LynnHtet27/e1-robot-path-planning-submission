@@ -1,6 +1,7 @@
 """C-2：実行時間の測定と表の表示（【教員提供コード】このファイルは編集しなくてよい）
 
   timed(func, *args, repeat=5)   : func(*args) を repeat 回実行し、(最後の結果, 時間の中央値[秒]) を返す
+  timed_with_setup(setup, func)  : 毎回 setup() で準備したデータに func を実行し、func の時間だけの中央値を返す（準備の時間を含めない）
   print_table(rows, columns)     : dict のリストを表にして表示する
   summarize(values)              : 平均・中央値・標準偏差・最小・最大・四分位範囲
   MAX_BENCH_NODES                : この教材で自動実行してよいノード数の上限
@@ -27,6 +28,19 @@ def timed(func, *args, repeat=5, **kwargs):
         result = func(*args, **kwargs)
         times.append(time.perf_counter() - start)
     return result, statistics.median(times)
+
+
+def timed_with_setup(setup, func, repeat=5):
+    """毎回 data = setup() を作ってから func(data) の時間だけを測り、中央値[秒] を返す（setup の時間は含めない）"""
+    if repeat < 1:
+        raise ValueError("repeat は 1 以上にしてください")
+    times = []
+    for _ in range(repeat):
+        data = setup()
+        start = time.perf_counter()
+        func(data)
+        times.append(time.perf_counter() - start)
+    return statistics.median(times)
 
 
 def check_size(n_nodes, limit=MAX_BENCH_NODES):

@@ -114,6 +114,15 @@ class TestCurves(unittest.TestCase):
         with self.assertRaises(ValueError):
             student.node_failure_curve(SQUARE, ["A"], [2])
 
+    def test_initially_disconnected(self):
+        """障害の前から非連結なグラフ：0 個除いても S_initial は 1 にならない"""
+        rows = student.node_failure_curve(ISLANDS, ["G", "A"], [0, 1, 2])
+        self.assertEqual([r["largest"] for r in rows], [3, 3, 3])
+        self.assertAlmostEqual(rows[0]["s_initial"], 3 / 7)
+        self.assertAlmostEqual(rows[1]["s_remaining"], 3 / 6)        # 孤立ノード G を除いた後
+        self.assertEqual([r["isolated"] for r in rows], [1, 0, 0])
+        self.assertEqual([r["components"] for r in rows], [3, 2, 2])
+
     def test_star_center(self):
         star = expected_graph("star_10")
         rows = student.node_failure_curve(star, [0], [1])

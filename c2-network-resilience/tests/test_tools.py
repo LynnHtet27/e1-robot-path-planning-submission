@@ -118,6 +118,13 @@ class TestDatasets(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             netdata.load_network("no_such_network")
 
+    def test_edge_stats(self):
+        self.assertEqual(netdata.edge_stats(*netdata.load_network("islands_12")),
+                         {"nodes": 12, "edges": 8, "average_degree": 16 / 12, "max_degree": 2, "isolated": 3})
+        stats = netdata.edge_stats(*netdata.load_network("er_400", "small"))
+        self.assertEqual((stats["edges"], stats["max_degree"], stats["isolated"]), (800, 10, 9))
+        self.assertEqual(netdata.edge_stats([], [])["average_degree"], 0.0)
+
     def test_mini(self):
         nodes, edges = netdata.mini_graph("bridge")
         self.assertEqual((len(nodes), len(edges)), (8, 9))
@@ -197,6 +204,12 @@ class TestBench(unittest.TestCase):
             netbench.summarize([])
         with self.assertRaises(ValueError):
             netbench.check_size(netbench.MAX_BENCH_NODES + 1)
+        made = []
+        seconds = netbench.timed_with_setup(lambda: made.append(1) or [1, 2, 3], lambda data: data.pop(0), repeat=4)
+        self.assertEqual(len(made), 4)                     # 毎回作り直す
+        self.assertGreaterEqual(seconds, 0)
+        with self.assertRaises(ValueError):
+            netbench.timed_with_setup(list, len, repeat=0)
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             netbench.print_table([{"a": 1, "b": 0.5}])

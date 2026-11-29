@@ -26,7 +26,7 @@
 | `README.md` | 8 章「教科書との関連」・末尾「教科書サンプルコードの準備」 | ダウンロードと配置の指示 | — | 新 README から削除。教科書は「参考文献（任意）」 |
 
 - 教科書の `fixed_queue.py`・`fixed_stack.py` は、ルートの `.gitignore`（`**/textbook/**/*.py`）で除外され、**Git の履歴に含まれたことはない**（追跡されていたのは空の `__init__.py` だけ）。
-  教員のローカルの `textbook/fixed_queue.py`・`fixed_stack.py`（Git 管理外）は削除していない（教員の判断待ち）。
+  教員のローカルの `textbook/fixed_queue.py`・`fixed_stack.py`（Git 管理外）は、安全を確認して 2026-11-30 に削除した（`docs/teacher_guide.md` 2 章）。
 
 ## 3. 旧 .py ファイルの分類と移行先
 
@@ -38,14 +38,14 @@
 | `resilience.py` の `remove_node`・`remove_edge`・`connected_components`・`largest_component_size`・`largest_component_ratio` | 同上（`connected_components` は教科書依存） | `remove_nodes`・`remove_edges`（L1-7）、`connected_components`（L1-5）、`largest_component_size`（L1-6）、`resilience_metrics`（L2-3a、S_initial・S_remaining） |
 | `starter.py`（4 構造・単一障害の比較） | Notebook の説明・実行例 | 第2章（Level 0）、第6章（Tiny の比較） |
 | `benchmark.py`（1 回の測定例と TODO） | Notebook の説明・実験 | 第8章、`netbench.py` |
-| `tests/test_network.py` ほか 3 本 | 旧教材 | `legacy/tests/`（新しいテストは `tests/`） |
-| 旧 README | 旧教材 | `legacy/README_legacy.md`（内容は新 README・Notebook・TASKS に統合） |
+| `tests/test_network.py` ほか 3 本 | 旧教材 | 削除（新しいテストは `tests/`） |
+| 旧 README | 旧教材 | 削除（内容は新 README・Notebook・TASKS に統合） |
 
-旧ファイルは削除せず、`git mv` で `legacy/` に移した（履歴を保つ）。ZIP には含めない。
+旧ファイルは、いったん `git mv` で `legacy/` に移し（`67f0246`）、教員の判断で 2026-11-30 に現在のツリーから削除した。初回コミット `7e2966d` と `67f0246` から復元できる（`docs/teacher_guide.md` 2 章）。
 
 ## 4. 公開済みの完成コード（既知の問題）
 
-初回コミット `7e2966d`（公開済み）の `traversal.py`・`resilience.py`・`network.py` に、新しい Level 1 の
+初回コミット `7e2966d`（公開済み）と、このブランチの `67f0246`（`legacy/` に移した状態）の `traversal.py`・`resilience.py`・`network.py` に、新しい Level 1 の
 `bfs_order`・`bfs_distances`・`dfs_order`・`connected_components`・`largest_component_size`・`remove_nodes`・`remove_edges`・`degree_table`
 に相当する完成コードがある（教科書の固定長スタック・キューを使う版。関数名・引数・戻り値の形は新しい課題と異なる）。
 履歴は書き換えていない。新しいコミットに完成解答は含めていない。評価では、理解・説明・テスト・実験・独自開発を重視することを推奨する（教員判断）。

@@ -140,9 +140,9 @@ md("""
 | --- | --- | --- | --- |
 | Level 0 | 教員提供コードで、小さなネットワークを表示・変更して理解する（予測してから実行） | 全員 | 第1〜3章 |
 | Level 1 | 隣接リスト・次数・BFS・DFS・連結成分・最大連結成分・ノード/エッジの除去（10 関数） | **必須** | 第3〜5章 |
-| Level 2 | ランダム障害・次数の大きいノードの障害・耐障害性の指標と曲線・構造の比較・エッジ障害（7 関数 ＋ 選択 1） | **必須**（L2-2b は選択） | 第5〜6章 |
+| Level 2 | **必須 4 関数**：ランダム障害の順番・次数の大きい順の順番・耐障害性の指標・障害の曲線。**選択 4 関数**：グラフの要約・エッジの一覧・エッジ障害の曲線・次数を計算し直す順番 | 必須 4 ＋ 選択 4 | 第5〜6章 |
 | Level 3 | 回復（`restore_nodes` ほか）・冗長エッジの追加・重要ノード/エッジの分析・コストの最適化 | 選択（1 つ以上） | 第7章・第9章 |
-| 独自開発 | チームで企画する機能・分析 | 1 つ以上を推奨 | 第9章 |
+| 独自開発 | チームで企画する機能・分析 | **必須**（1 つ以上） | 第9章 |
 
 1. この Notebook を上から順に実行します（第1〜2章は、何も実装しなくても動きます）。
 2. 【学生実装課題】のセルの TODO を **1 つずつ** 実装し、そのセルを実行（関数を定義）してから、下の【動作確認】セルを実行します。
@@ -155,7 +155,7 @@ md("""
 
 | 場所 | 内容 | 担当 |
 | --- | --- | --- |
-| この Notebook の【学生実装課題】セル | Level 1・2・3 の関数（合計 19 個。必須 17 個） | **学生** |
+| この Notebook の【学生実装課題】セル | Level 1・2・3 の関数（合計 19 個。**必須 14 個**：Level 1 の 10 個と Level 2 の 4 個） | **学生** |
 | `netdata.py` | Mini グラフ、ネットワークの生成（パス・リング・スター・格子・完全・ランダム・スモールワールド・BA）、CSV の読み込み | 教員提供（編集しない） |
 | `netviz.py` | ネットワークの図、折れ線グラフ、座標（レイアウト） | 教員提供 |
 | `netcheck.py` | 動作確認（`[OK]`・`[NG]`・`[未実装]`・`[エラー]`） | 教員提供 |
@@ -773,6 +773,10 @@ md("""
 
 - **出力**：**障害前の次数**が大きい順に並べたノードのリスト。次数が同じなら**ノードの小さい順**
 - 抽象的な「重要ノードの障害」のモデルです（実際の攻撃方法を再現するものではありません）
+
+> **この教材の基本は「固定順位方式」**です：障害の**前**に 1 回だけ次数を計算して順番を決め、その順番のまま除きます。
+> 除くたびに残ったグラフで次数を計算し直す「適応的順位方式」は、結果が変わることがある別の方法です（選択課題 L2-2b、または独自開発の候補）。
+> 実験の報告には、どちらの方式か、同じ次数のノードをどう並べたか（この教材はノードの小さい順）を必ず書きます。
 """)
 task(2, "C2-L2-1", "乱数・seed・リストのコピー", '''
 def random_failure_order(items, seed):
@@ -877,7 +881,9 @@ def compare_failures_ba30():
 run_if_implemented(compare_failures_ba30)
 """)
 md("""
-## 5.6 エッジ障害（C2-L2-5）
+## 5.6 エッジ障害（C2-L2-5、選択）
+
+この節は**選択課題**です。取り組まなくても、第6章以降の必須の実験は実行できます。
 
 - `edge_list(graph)`：エッジを `(u, v)`（u < v）のタプルの**小さい順のリスト**で返す（各エッジは 1 回だけ）
 - `edge_failure_curve(graph, edge_order, counts)`：エッジの順番の先頭から k 本を除いた行のリスト。
@@ -886,13 +892,13 @@ md("""
 > **ノード除去率とエッジ除去率は別の量です。** ノードを 1 つ除くと、つながっていたエッジもすべて失われます。
 > 「同じ 10%」でも、障害の規模や必要なコストが同じとは限りません。
 """)
-task(2, "C2-L2-5a", "リスト・タプル・ソート", '''
+task(2, "C2-L2-5a（選択）", "リスト・タプル・ソート", '''
 def edge_list(graph):
     """エッジを (u, v)（u < v）のタプルの小さい順のリストで返す"""
     # TODO
     raise NotImplementedError("学生実装課題")
 ''')
-task(2, "C2-L2-5b", "for 文・スライス・辞書", '''
+task(2, "C2-L2-5b（選択）", "for 文・スライス・辞書", '''
 def edge_failure_curve(graph, edge_order, counts):
     """edge_order の先頭から k 本のエッジを除いたときの指標の行のリストを返す（除去率の分母は障害前のエッジ数）"""
     # TODO: remove_edges・edge_list・resilience_metrics を使う
@@ -909,14 +915,14 @@ hints(
     """)
 md(CHECK)
 code("""
-check("square のエッジ", edge_list, (square,), [("A", "B"), ("A", "C"), ("B", "D"), ("C", "D")])
-check("孤立ノードだけ", edge_list, ({1: [], 2: []},), [])
-check("square：A—B と C—D を除く", edge_failure_curve, (square, [("A", "B"), ("C", "D")], [0, 1, 2]),
+check("（選択）square のエッジ", edge_list, (square,), [("A", "B"), ("A", "C"), ("B", "D"), ("C", "D")])
+check("（選択）孤立ノードだけ", edge_list, ({1: [], 2: []},), [])
+check("（選択）square：A—B と C—D を除く", edge_failure_curve, (square, [("A", "B"), ("C", "D")], [0, 1, 2]),
       predicate=lambda r: [(row["removal_rate"], row["largest"], row["components"]) for row in r]
       == [(0.0, 4, 1), (0.25, 4, 1), (0.5, 2, 2)])
-check("bridge（ノード 8・エッジ 9）：除去率の分母はエッジ数", edge_failure_curve, (bridge_literal, [("C", "D"), ("G", "H"), ("A", "B")], [3]),
+check("（選択）bridge（ノード 8・エッジ 9）：除去率の分母はエッジ数", edge_failure_curve, (bridge_literal, [("C", "D"), ("G", "H"), ("A", "B")], [3]),
       predicate=lambda r: (round(r[0]["removal_rate"], 4), r[0]["components"], r[0]["isolated"]) == (round(3 / 9, 4), 3, 1))
-check("エッジ障害ではノード数は減らない", edge_failure_curve, (square, [("A", "B"), ("C", "D")], [2]),
+check("（選択）エッジ障害ではノード数は減らない", edge_failure_curve, (square, [("A", "B"), ("C", "D")], [2]),
       predicate=lambda r: (r[0]["nodes"], r[0]["s_initial"], r[0]["s_remaining"]) == (4, 0.5, 0.5))
 """)
 md(f"""
@@ -933,12 +939,14 @@ md("""
 
 **学修目標**：ネットワークの大きさ・エッジ数をそろえて構造を比べ、ランダム障害を複数回の試行で統計的に評価できる。
 
-## 6.1 C2-L2-4　グラフの要約 `graph_summary(graph)`
+## 6.1 C2-L2-4（選択）　グラフの要約 `graph_summary(graph)`
+
+この節は**選択課題**です（必須の比較実験では、教員提供コードがノード数・エッジ数などを表示します）。
 
 - **出力**：`{"nodes", "edges", "average_degree", "density", "components", "largest"}`
 - 密度（density）＝ エッジ数 ÷ (n(n−1)/2)。完全グラフなら 1。ノードが 2 未満なら 0.0
 """)
-task(2, "C2-L2-4", "辞書・関数の組み合わせ", '''
+task(2, "C2-L2-4（選択）", "辞書・関数の組み合わせ", '''
 def graph_summary(graph):
     """グラフの要約を dict で返す（キー：nodes, edges, average_degree, density, components, largest）"""
     # TODO
@@ -954,11 +962,11 @@ hints(
     """)
 md(CHECK)
 code("""
-check("islands の要約", graph_summary, (islands,),
+check("（選択）islands の要約", graph_summary, (islands,),
       {"nodes": 7, "edges": 5, "average_degree": 10 / 7, "density": 10 / 42, "components": 3, "largest": 3})
-check("完全グラフ 4 ノードの密度は 1", lambda g: graph_summary(g)["density"],
+check("（選択）完全グラフ 4 ノードの密度は 1", lambda g: graph_summary(g)["density"],
       ({0: [1, 2, 3], 1: [0, 2, 3], 2: [0, 1, 3], 3: [0, 1, 2]},), 1.0)
-check("1 ノード", graph_summary, ({0: []},),
+check("（選択）1 ノード", graph_summary, ({0: []},),
       {"nodes": 1, "edges": 0, "average_degree": 0.0, "density": 0.0, "components": 1, "largest": 1})
 """)
 md("""
@@ -988,17 +996,31 @@ code("""
 def compare_tiny():
     rows = []
     for name in ["path_10", "cycle_10", "star_10", "grid_4x5", "complete_8", "er_30", "ws_30", "ba_30"]:
-        g = build_adjacency_list(*netdata.load_network(name))
-        top1 = node_failure_curve(g, degree_attack_order(g), [1])[0]      # 次数が最大のノードを 1 つ除く
-        rows.append({"network": name, **graph_summary(g), "s_initial_after_top1": top1["s_initial"]})
+        nodes, edges = netdata.load_network(name)
+        g = build_adjacency_list(nodes, edges)
+        curve = node_failure_curve(g, degree_attack_order(g), [0, 1])      # 0 個と、次数が最大のノードを 1 つ除いた場合
+        rows.append({"network": name, "nodes": len(nodes), "edges": len(edges),
+                     "average_degree": curve[0]["average_degree"], "largest@0": curve[0]["largest"],
+                     "s_initial_after_top1": curve[1]["s_initial"]})
     netbench.print_table(rows)
 
 
 run_if_implemented(compare_tiny)
 """)
 md(f"""
-{EXPERIMENT} (2) Small（400 ノード）で、**ランダム障害を 10 回**（seed 0〜9）と、次数の大きい順の障害を比べます。
-ネットワークを作る乱数（データの seed）と、障害を選ぶ乱数（ここの seed）は別のものです。10 回の試行は**同じネットワーク**に対する障害のばらつきです。
+{EXPERIMENT} (2) Small（400 ノード）で、**ランダム障害を 10 回**と、次数の大きい順の障害（固定順位方式）を比べます。
+
+| 実験条件 | この教材の値 |
+| --- | --- |
+| 障害を選ぶ seed | 0〜9 の 10 試行（`random_failure_order(list(g), seed=s)`） |
+| ネットワークを作った seed | er_400：201、ws_400：202、ba_400：203（`data/data_dictionary.md`）。**障害の seed とは別**。10 試行は同じネットワークに対するばらつき |
+| 除き方 | 1 つの試行の中では、同じ順番の先頭から 0, 40, 80, …, 400 個を段階的に除く |
+| 平均 | 各除去数での S_initial の算術平均（10 試行） |
+| ばらつき | 標準偏差（`statistics.stdev`、n − 1 で割る標本標準偏差）・最小・最大 |
+
+> **比較の注意**：4 つのネットワークのエッジ数は 760〜800 本で、完全には同じではありません（格子 760、BA 796、ER・WS 800）。平均次数・最大次数も違います。
+> `er_400` は障害の前から 10 個の連結成分に分かれていて、最大連結成分は 391 です（`largest@0%`）。
+> この結果は、この 4 つの合成ネットワーク（400 ノード、平均次数約 4）での結果で、**ほかの大きさ・密度・実在のネットワークにそのまま一般化できません**。
 """)
 code("""
 TRIALS = 10                                        # 【実験条件】ランダム障害の試行回数（10〜30 が目安）
@@ -1007,21 +1029,34 @@ small = {}                                         # 第7章でも使う
 
 
 def compare_small():
-    series, table = {}, []
+    series, stats, table, spread = {}, [], [], []
     for name in ["grid_20x20", "er_400", "ws_400", "ba_400"]:
-        g = build_adjacency_list(*netdata.load_network(name, "small"))
+        nodes, edges = netdata.load_network(name, "small")
+        g = build_adjacency_list(nodes, edges)
         small[name] = g
+        # 障害の順番：ランダムは seed 0〜9（ネットワークを作った seed とは別）、各試行の中では同じ順番の先頭から段階的に除く
         rnd = [node_failure_curve(g, random_failure_order(list(g), seed=s), COUNTS) for s in range(TRIALS)]
-        att = node_failure_curve(g, degree_attack_order(g), COUNTS)
-        mean_curve = [sum(trial[i]["s_initial"] for trial in rnd) / TRIALS for i in range(len(COUNTS))]
+        att = node_failure_curve(g, degree_attack_order(g), COUNTS)          # 障害前の次数で順番を固定（同じ次数は小さいノードから）
+        stats.append({"network": name, **netdata.edge_stats(nodes, edges), "largest@0%": att[0]["largest"]})
+        mean_curve = [sum(trial[i]["s_initial"] for trial in rnd) / TRIALS for i in range(len(COUNTS))]   # 各除去数での算術平均
         at20 = netbench.summarize(trial[2]["s_initial"] for trial in rnd)        # 除去率 20%（80 ノード）
-        table.append({"network": name, "edges": graph_summary(g)["edges"], "largest@0%": att[0]["largest"],
-                      "random_mean@20%": at20["mean"],
-                      "random_sd@20%": at20["stdev"], "random_min@20%": at20["min"], "attack@20%": att[2]["s_initial"]})
+        table.append({"network": name, "random_mean@20%": at20["mean"], "random_sd@20%": at20["stdev"],
+                      "random_min@20%": at20["min"], "random_max@20%": at20["max"], "attack@20%": att[2]["s_initial"]})
+        for i in (1, 2, 4, 6):                                                 # 除去率 10%・20%・40%・60%
+            s = netbench.summarize(trial[i]["s_initial"] for trial in rnd)
+            spread.append({"network": name, "removal_rate": COUNTS[i] / len(g), "mean": s["mean"], "sd": s["stdev"],
+                           "min": s["min"], "max": s["max"], "attack": att[i]["s_initial"]})
         rates = [k / len(g) for k in COUNTS]
         series[f"{name} random"] = (rates, mean_curve)
         series[f"{name} degree"] = (rates, [r["s_initial"] for r in att])
+    print("ネットワークの条件（エッジ数・平均次数は完全には同じでない）")
+    netbench.print_table(stats)
+    print()
+    print("除去率 20% の S_initial（ランダムは 10 試行）")
     netbench.print_table(table)
+    print()
+    print("除去率ごとのランダム障害のばらつき（10 試行）と、次数の大きい順の障害")
+    netbench.print_table(spread)
     netviz.plot_curves(series, xlabel=netviz.label("ノード除去率", "node removal rate"), ylabel="S_initial",
                        title=netviz.label("400 ノード：ランダム（10 回の平均）と次数の大きい順", "400 nodes: random (mean of 10) vs degree"))
 
@@ -1077,15 +1112,15 @@ hints(
 md(CHECK)
 code("""
 failed = {"A": ["B"], "B": ["A"], "F": ["G"], "G": ["F", "H"], "H": ["G"]}        # bridge から C・D・E を除いた状態
-check("D を戻す（C・E はまだないので D は孤立）", restore_nodes, (bridge_literal, failed, ["D"]),
+check("（選択）D を戻す（C・E はまだないので D は孤立）", restore_nodes, (bridge_literal, failed, ["D"]),
       {"A": ["B"], "B": ["A"], "D": [], "F": ["G"], "G": ["F", "H"], "H": ["G"]})
-check("C と D を戻す", restore_nodes, (bridge_literal, failed, ["C", "D"]),
+check("（選択）C と D を戻す", restore_nodes, (bridge_literal, failed, ["C", "D"]),
       {"A": ["B", "C"], "B": ["A", "C"], "C": ["A", "B", "D"], "D": ["C"], "F": ["G"], "G": ["F", "H"], "H": ["G"]})
-check("全部戻すと元に戻る", restore_nodes, (bridge_literal, failed, ["C", "D", "E"]), bridge_literal)
-check("エッジ障害で除いたエッジは戻さない", restore_nodes,
+check("（選択）全部戻すと元に戻る", restore_nodes, (bridge_literal, failed, ["C", "D", "E"]), bridge_literal)
+check("（選択）エッジ障害で除いたエッジは戻さない", restore_nodes,
       (square, {"A": ["C"], "B": [], "C": ["A"]}, ["D"]), {"A": ["C"], "B": ["D"], "C": ["A", "D"], "D": ["B", "C"]})
-check_raises("すでにあるノード → ValueError", restore_nodes, (bridge_literal, failed, ["A"]), ValueError)
-check_raises("original にないノード → ValueError", restore_nodes, (bridge_literal, failed, ["Z"]), ValueError)
+check_raises("（選択）すでにあるノード → ValueError", restore_nodes, (bridge_literal, failed, ["A"]), ValueError)
+check_raises("（選択）original にないノード → ValueError", restore_nodes, (bridge_literal, failed, ["Z"]), ValueError)
 """)
 md(f"""
 {EXPERIMENT} **復旧の順番の比較**（Small の BA 型。次数の大きい順に 40% のノードを除いた後、1 つずつ復旧する）。
@@ -1138,6 +1173,16 @@ md("""
 
 **測定のルール**：同じグラフ・同じ開始ノードで比べる／グラフの生成・表示・print の時間を含めない／複数回測って中央値（`netbench.timed`）／
 結果が正しい（BFS と DFS で到達できるノードの集合が同じ）ことを確かめてから速さを比べる／PC・Python のバージョン・測定日を記録する。
+
+| 比較（必須の実験） | 条件 |
+| --- | --- |
+| BFS と DFS | 格子 20×20・40×40・60×60、開始ノード 0、各 3 回の中央値（秒）。グラフの生成は含めない |
+| list と set の `in` | 同じ中身（0〜n−1 の整数）の list と set に、**同じ検索値**（0, 50, 100, …：n ÷ 50 回）を調べる。各 3 回の中央値（ミリ秒）。list・set を作る時間は含めない |
+| `list.pop(0)` と `deque.popleft()` | 同じ n 個の要素を**すべて取り出す**時間。各 3 回の中央値（ミリ秒）。毎回作り直す list・deque の生成時間は含めない（`netbench.timed_with_setup`） |
+
+> **BFS と DFS の計算量**：隣接リストを使う標準的な BFS・DFS は、どちらも O(V + E) です。測った時間に差があっても、それは計算量の違いではなく、
+> この実装の細かな違い（DFS はスタックに同じノードを何度も積むことがある、など）による定数の違いです。
+> `collections.deque` は、授業のリングバッファーのような固定長のキューそのものではありません（どちらも先頭から速く取り出せる点が共通です）。
 """)
 md(f"""
 {EXPERIMENT} 格子グラフの大きさを変えて、BFS・DFS・連結成分の時間を測ります。最初は 3,600 ノードまでにしてあります。
@@ -1166,18 +1211,16 @@ for n in [1_000, 5_000, 20_000]:
     as_list, as_set = list(range(n)), set(range(n))
     _, t_list = netbench.timed(lambda: sum(1 for x in range(0, n, 50) if x in as_list), repeat=3)
     _, t_set = netbench.timed(lambda: sum(1 for x in range(0, n, 50) if x in as_set), repeat=3)
-    def drain_list():
-        q = list(range(n))
+    def drain_list(q):
         while q:
             q.pop(0)
-    def drain_deque():
-        q = deque(range(n))
+    def drain_deque(q):
         while q:
             q.popleft()
-    _, t_l = netbench.timed(drain_list, repeat=3)
-    _, t_d = netbench.timed(drain_deque, repeat=3)
-    print(f"n={n:>6,}: in（list）{t_list * 1000:.3f} ms / in（set）{t_set * 1000:.3f} ms / "
-          f"全部取り出す pop(0) {t_l * 1000:.3f} ms / popleft() {t_d * 1000:.3f} ms")
+    t_l = netbench.timed_with_setup(lambda: list(range(n)), drain_list, repeat=3)       # 作る時間は含めない
+    t_d = netbench.timed_with_setup(lambda: deque(range(n)), drain_deque, repeat=3)
+    print(f"n={n:>6,}（検索 {len(range(0, n, 50))} 回）: in（list）{t_list * 1000:.3f} ms / in（set）{t_set * 1000:.3f} ms / "
+          f"{n:,} 個を取り出す pop(0) {t_l * 1000:.3f} ms / popleft() {t_d * 1000:.3f} ms")
 """)
 md(f"""
 {THINK}（結果の表を README やレポートに貼り、次を説明する）
@@ -1213,7 +1256,7 @@ else:
     print("NetworkX は入っていません（Level 3 で使う場合だけ入れてください）。")
 """)
 md("""
-## 9.2 チーム独自開発（1 つ以上を推奨）
+## 9.2 チーム独自開発（**必須**：1 つ以上）
 
 | 候補 | 例 |
 | --- | --- |
@@ -1225,6 +1268,7 @@ md("""
 | 可視化 | 障害・復旧のアニメーション、シミュレーション用の GUI |
 
 企画書には、**目的・実装する内容・評価の指標・テストの方法**を書いてください。
+例えば「除くたびに次数を計算し直す適応的な障害（L2-2b）と固定順位方式の比較」も独自開発のテーマにできます。
 結果の CSV などは `results/` に保存できます（Git で追跡しない設定です）。
 
 ## 9.3 発表で説明すること
@@ -1235,7 +1279,7 @@ md("""
 4. 回復・改善の結果（RQ5、選んだ場合）と、チーム独自開発
 5. この評価の限界（構造的な接続性は機能そのものではない）
 """)
-md("**【教員提供コード】** 最後に、学生実装課題の状況をまとめて確かめます（必須 17 関数 ＋ 選択 2 関数）。")
+md("**【教員提供コード】** 最後に、学生実装課題の状況をまとめて確かめます（必須 14 関数 ＋ 選択 5 関数。選択課題は未実装なら [未実装] と表示されます）。")
 code("""
 netcheck.reset()
 check("L1-1 build_adjacency_list", build_adjacency_list, (["A", "B"], [("A", "B")]), {"A": ["B"], "B": ["A"]})
@@ -1252,9 +1296,9 @@ check("L2-1 random_failure_order", random_failure_order, (["E", "C", "A", "D", "
 check("L2-2a degree_attack_order", degree_attack_order, (path5,), [1, 2, 3, 0, 4])
 check("L2-3a resilience_metrics", lambda: resilience_metrics(after_d, 8)["largest"], (), 4)
 check("L2-3b node_failure_curve", lambda: [r["largest"] for r in node_failure_curve(bridge_literal, ["C"], [0, 1])], (), [8, 5])
-check("L2-4 graph_summary", lambda: graph_summary(islands)["components"], (), 3)
-check("L2-5a edge_list", edge_list, (square,), [("A", "B"), ("A", "C"), ("B", "D"), ("C", "D")])
-check("L2-5b edge_failure_curve", lambda: edge_failure_curve(square, [("A", "B")], [1])[0]["largest"], (), 4)
+check("（選択）L2-4 graph_summary", lambda: graph_summary(islands)["components"], (), 3)
+check("（選択）L2-5a edge_list", edge_list, (square,), [("A", "B"), ("A", "C"), ("B", "D"), ("C", "D")])
+check("（選択）L2-5b edge_failure_curve", lambda: edge_failure_curve(square, [("A", "B")], [1])[0]["largest"], (), 4)
 check("（選択）L2-2b adaptive_degree_attack_order", adaptive_degree_attack_order, (path5,), [1, 3, 0, 2, 4])
 check("（選択）L3-1 restore_nodes", lambda: restore_nodes(square, {"A": ["C"], "C": ["A"]}, ["B"])["B"], (), ["A"])
 netcheck.summary()

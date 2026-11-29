@@ -27,6 +27,14 @@ from pathlib import Path
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 SOLUTIONS = PROJECT_DIR / "solutions"
 TAGS = ["OK", "NG", "未実装", "エラー", "スキップ"]
+# 必須の学生実装課題（Level 1 の 10 関数 ＋ Level 2 の 4 関数）。残り 5 関数は選択
+REQUIRED = ["build_adjacency_list", "degree_table", "highest_degree_nodes", "bfs_order", "bfs_distances", "dfs_order",
+            "connected_components", "largest_component_size", "remove_nodes", "remove_edges",
+            "random_failure_order", "degree_attack_order", "resilience_metrics", "node_failure_curve"]
+OPTIONAL_TESTS = {"test_adaptive_order", "test_edge_list", "test_edge_curve", "test_summary", "test_small_networks_edges",
+                  "test_no_failure", "test_partial", "test_full_and_stepwise", "test_removed_edges_stay_removed",
+                  "test_larger_graph_matches_removal", "test_inputs_unchanged_and_invalid"}
+OPTIONAL_EXPERIMENTS = {"compare_recovery"}
 
 
 def load(path, name):
@@ -82,7 +90,7 @@ def make_copy(base, name, files, solutions=None, folder_name=None):
     return target
 
 
-def execute_notebook(folder, cwd=None, allow_errors=False, timeout=600):
+def execute_notebook(folder, cwd=None, allow_errors=False, timeout=600, block_matplotlib=None):
     """Notebook を実行し、行頭の [OK] などの数、セルの例外の数、実行時間を返す"""
     nb_path = folder / package.NOTEBOOK_NAME
     script = (
@@ -92,12 +100,20 @@ def execute_notebook(folder, cwd=None, allow_errors=False, timeout=600):
         f"NotebookClient(nb, timeout=240, kernel_name='python3', allow_errors={allow_errors},"
         f" resources={{'metadata': {{'path': {str(cwd or folder)!r}}}}}).execute()\n"
         "lines = [l for c in nb.cells if c.cell_type == 'code' for o in c.outputs for l in o.get('text', '').splitlines()]\n"
+        "json.dump(lines, open('notebook_lines.json', 'w', encoding='utf-8'), ensure_ascii=False)\n"
         f"counts = {{k: sum(l.startswith('[' + k + ']') for l in lines) for k in {TAGS!r}}}\n"
         "counts['cell_errors'] = sum(1 for c in nb.cells if c.cell_type == 'code' for o in c.outputs if o.output_type == 'error')\n"
         "counts['images'] = sum(1 for c in nb.cells if c.cell_type == 'code' for o in c.outputs if 'image/png' in o.get('data', {}))\n"
         "print('RESULT ' + json.dumps(counts, ensure_ascii=False))\n"
     )
-    code, out, seconds = run([sys.executable, "-c", script], folder, timeout=timeout)
+    env = None
+    if block_matplotlib:                                   # matplotlib を import できない環境を作る
+        import os
+        blocker = Path(block_matplotlib) / "matplotlib"
+        blocker.mkdir(parents=True, exist_ok=True)
+        (blocker / "__init__.py").write_text("raise ImportError('matplotlib は使えない設定（検証用）')\n")
+        env = dict(os.environ, PYTHONPATH=str(block_matplotlib))
+    code, out, seconds = run([sys.executable, "-c", script], folder, timeout=timeout, env=env)
     lines = [line for line in out.splitlines() if line.startswith("RESULT ")]
     if code != 0 or not lines:
         if allow_errors and code == "timeout":
@@ -146,11 +162,34 @@ def main():
         ok &= (counts["NG"] == 0 and counts["エラー"] == 0 and counts["未実装"] == 0 and counts["スキップ"] == 0
                and counts["cell_errors"] == 0 and counts["OK"] > 0)
 
+        print("\n== 2b. 必須の 14 関数だけ参照実装（選択の 5 関数は未実装） ==")
+        folder = make_copy(base, "required", files, {k: v for k, v in reference.SOLUTIONS.items() if k in REQUIRED})
+        code, out, sec = run(unittest_cmd + ["-v"], folder)
+        summary = unittest_summary(out)
+        skipped = set(re.findall(r"^(test_\w+) \(.*?\) .*?\.\.\. skipped", out, re.M))
+        print(f"unittest: 終了コード {code}、{summary}、スキップしたテスト（すべて選択課題のはず）: {sorted(skipped)}")
+        ok &= code == 0 and skipped <= OPTIONAL_TESTS
+        counts, sec = execute_notebook(folder)
+        lines = json.loads((folder / "notebook_lines.json").read_text(encoding="utf-8"))
+        bad_todo = [l for l in lines if l.startswith("[未実装]") and "（選択）" not in l]
+        bad_skip = [l for l in lines if l.startswith("[スキップ]") and not any(n in l for n in OPTIONAL_EXPERIMENTS)]
+        print(f"Notebook: {counts}、Run All {sec:.1f} 秒")
+        print(f"  必須なのに [未実装]: {bad_todo}  必須の実験の [スキップ]: {bad_skip}")
+        ok &= (counts["NG"] == 0 and counts["エラー"] == 0 and counts["cell_errors"] == 0
+               and not bad_todo and not bad_skip and counts["OK"] > 0)
+
         print("\n== 3. モノレポの親フォルダから開いた場合（参照実装） ==")
         folder = make_copy(base, "monorepo", files, reference.SOLUTIONS, folder_name="c2-network-resilience")
         counts, sec = execute_notebook(folder, cwd=folder.parent)
         print(f"Notebook: {counts}、{sec:.1f} 秒")
         ok &= counts["NG"] == 0 and counts["エラー"] == 0 and counts["cell_errors"] == 0 and counts["OK"] > 0
+
+        print("\n== 3b. matplotlib がない環境（参照実装） ==")
+        folder = make_copy(base, "nompl", files, reference.SOLUTIONS)
+        counts, sec = execute_notebook(folder, block_matplotlib=base / "blocker")
+        text_fallback = sum("[図なし]" in l for l in json.loads((folder / "notebook_lines.json").read_text(encoding="utf-8")))
+        print(f"Notebook: {counts}、図の代わりの文字表示 {text_fallback} か所、{sec:.1f} 秒")
+        ok &= counts["NG"] == 0 and counts["エラー"] == 0 and counts["cell_errors"] == 0 and counts["images"] == 0 and text_fallback > 0
 
         print("\n== 4. 誤りの例 ==")
         for name, (description, func_name, wrong) in mistakes.MISTAKES.items():
