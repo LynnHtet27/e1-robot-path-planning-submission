@@ -23,3 +23,14 @@ htmlcov/
 .idea/
 .DS_Store
 Thumbs.db
+
+# ---- C-2 統合 Starter（2026-11 改訂で追加）----
+# 教員用の参照実装・誤りの例（学生に配布しない。Git 管理外）
+solutions/
+*_solution.ipynb
+*_solutions.py
+# 学生配布物（scripts/build_student_package.py で作る）
+dist/
+*.zip
+# 実験結果（各チームが作る。大きな結果を commit しない）
+results/

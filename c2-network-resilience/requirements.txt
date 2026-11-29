@@ -1,0 +1,9 @@
+# C-2 統合 Starter：学生用の依存パッケージ（必要なものだけ）
+#
+# ipykernel  ：VS Code で Notebook（C2_network_resilience_starter.ipynb）を実行するために必要です。
+# matplotlib ：ネットワークの図とグラフを表示します（なくても、文字の表示で課題を進められます）。
+#
+# グラフの探索・障害シミュレーション・テストは、Python（3.10 以上）の標準ライブラリだけで動きます。
+# NetworkX は Level 3（発展課題）で使う場合だけ、各自で追加してください（必須ではありません）。
+ipykernel>=6.29
+matplotlib>=3.7
