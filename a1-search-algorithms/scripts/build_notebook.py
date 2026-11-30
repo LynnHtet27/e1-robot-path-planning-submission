@@ -588,6 +588,16 @@ def compare_strategies():
     print()
     print("Q ごとの総時間（予測 = 平均の時間からの計算、実測 = 実際に Q 回探索した時間）")
     searchbench.print_table(totals)
+    last = rows[-1]                                                     # 最も大きい N について、Q と総時間のグラフ
+    qs = list(range(0, max(Q_VALUES) + 1))
+    t_lin, t_bin, t_sort = last["t_linear_us"] / 1e6, last["t_binary_us"] / 1e6, last["t_sort_ms"] / 1e3
+    measured = [t for t in totals if t["N"] == last["N"]]
+    searchviz.plot_curves({searchviz.label("A 線形×Q（理論・予測）", "A predicted"): (qs, [q * t_lin * 1e3 for q in qs]),
+                           searchviz.label("B ソート＋二分×Q（理論・予測）", "B predicted"): (qs, [(t_sort + q * t_bin) * 1e3 for q in qs]),
+                           searchviz.label("A 実測", "A measured"): ([t["Q"] for t in measured], [t["A_measured_ms"] for t in measured]),
+                           searchviz.label("B 実測", "B measured"): ([t["Q"] for t in measured], [t["B_measured_ms"] for t in measured])},
+                          xlabel="Q", ylabel=searchviz.label("総時間 [ms]", "total time [ms]"),
+                          title=f"N = {last['N']:,}" + (f", Q* = {last['q_star']:.1f}" if last["q_star"] is not None else ""))
 
 
 run_if_implemented(compare_strategies)
