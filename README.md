@@ -49,7 +49,7 @@ Programming Lab 2026 の Team Project 1 で使う starter code（研究の出発
 | C1 | サイバー攻撃の検出 ― ネットワーク・Web・API・システムを対象としたセキュリティ監視システムの開発 | `c1-web-attack-detection/` | 探索・集計（リスト・辞書・集合）、文字列処理、閾値による検出 | [README](c1-web-attack-detection/README.md) |
 | C2 | サイバー攻撃・障害に強いネットワーク構造の設計 | `c2-network-resilience/` | BFS・DFS・連結成分、障害シミュレーション（統合 Notebook [`C2_network_resilience_starter.ipynb`](c2-network-resilience/C2_network_resilience_starter.ipynb)） | [README](c2-network-resilience/README.md) |
 | C3 | RSA 暗号の仕組みと計算量 | `c3-rsa-cryptography/` | ユークリッドの互除法・拡張ユークリッド法・べき乗剰余 | [README](c3-rsa-cryptography/README.md) |
-| C4 | ブロックチェーンの仕組みと計算量 | `c4-blockchain-algorithms/` | SHA-256・Merkle Tree | [README](c4-blockchain-algorithms/README.md) |
+| C4 | ブロックチェーンの仕組みと計算量 | `c4-blockchain-algorithms/` | SHA-256・ハッシュチェーン・改ざん検出・Proof of Work・Merkle Tree（統合 Notebook [`C4_blockchain_starter.ipynb`](c4-blockchain-algorithms/C4_blockchain_starter.ipynb)） | [README](c4-blockchain-algorithms/README.md) |
 | C5 | EC サイトの商品検索・在庫管理 | `c5-ecommerce-search-inventory/` | 線形探索・二分探索・ソート | [README](c5-ecommerce-search-inventory/README.md) |
 
 **C1 について：** C1 は、5 つのサブトピックを 1 つの Notebook（[`c1-web-attack-detection/C1_cybersecurity_starter.ipynb`](c1-web-attack-detection/C1_cybersecurity_starter.ipynb)）にまとめた教材です。**チームは担当する 1 テーマだけ**に取り組みます。
@@ -69,6 +69,12 @@ Programming Lab 2026 の Team Project 1 で使う starter code（研究の出発
 
 学習の流れは、① Level 0（小さなネットワークで理解）→ ② Level 1（探索と連結成分）→ ③ Level 2（障害シミュレーションと構造の比較）→ ④ チーム独自開発（必須）と Level 3（回復・冗長経路・重要ノードなどから選択）→ ⑤ 発表 です。
 **教科書サンプルコードは不要です**（必要なパッケージは ipykernel と matplotlib だけ）。始め方は [C2 の README](c2-network-resilience/README.md)、課題は [TASKS.md](c2-network-resilience/TASKS.md) を読んでください。
+
+**C4 について：** C4「ブロックチェーンの仕組みと計算量」は、1 つの Notebook（[`c4-blockchain-algorithms/C4_blockchain_starter.ipynb`](c4-blockchain-algorithms/C4_blockchain_starter.ipynb)）で進める自己完結型の教材です。
+ブロックチェーンを暗号資産としてではなく、データの整合性を確かめるデータ構造として扱い、すべてローカルの合成データでシミュレーションします。
+学生は Notebook の中で、ブロックのハッシュ計算・チェーンの構築と検証・改ざん箇所の検出（Level 1、必須）と、**Proof of Work**（条件・上限付きのマイニング・検証）と Merkle Root（Level 2、必須）を実装し、
+改ざん検出の実験、PoW の難易度と計算コスト（理論値 16ᵈ との比較）、検証時間の Benchmark を行います。Merkle Proof などは選択課題、チーム独自開発は必須です。
+**教科書サンプルコードは不要です**（必要なパッケージは ipykernel と matplotlib だけ）。始め方は [C4 の README](c4-blockchain-algorithms/README.md)、課題は [TASKS.md](c4-blockchain-algorithms/TASKS.md) を読んでください。
 
 ### Team D：社会インフラ・最適化
 
