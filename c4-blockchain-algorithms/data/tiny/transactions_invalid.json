@@ -1,0 +1,26 @@
+[
+ {
+  "tx_id": "T90001",
+  "sender": "alice",
+  "receiver": "bob",
+  "amount": 10
+ },
+ {
+  "tx_id": "T90001",
+  "sender": "carol",
+  "receiver": "dave",
+  "amount": 5
+ },
+ {
+  "tx_id": "T90002",
+  "sender": "erin",
+  "receiver": "frank",
+  "amount": -3
+ },
+ {
+  "tx_id": "T90003",
+  "sender": "grace",
+  "receiver": "grace",
+  "amount": 7
+ }
+]

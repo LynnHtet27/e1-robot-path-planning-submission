@@ -1,0 +1,9 @@
+# C-4 統合 Starter：学生用の依存パッケージ（必要なものだけ）
+#
+# ipykernel  ：VS Code で Notebook（C4_blockchain_starter.ipynb）を実行するために必要です。
+# matplotlib ：チェーンの図とグラフを表示します（なくても、文字の表示で課題を進められます）。
+#
+# ハッシュ計算・チェーンの検証・Proof of Work・テストは、Python（3.10 以上）の標準ライブラリ（hashlib・json など）だけで動きます。
+# 暗号資産・Web3・ブロックチェーンのクライアント・外部 API・データベース・GPU は使いません。
+ipykernel>=6.29
+matplotlib>=3.7
