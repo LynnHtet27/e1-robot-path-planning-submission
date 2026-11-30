@@ -24,10 +24,14 @@ Programming Lab 2026 の Team Project 1 で使う starter code（研究の出発
 
 | Topic | テーマ名 | ディレクトリ | 主なアルゴリズム | README |
 | --- | --- | --- | --- | --- |
-| A1 | 線形探索と二分探索の性能比較 | `a1-search-algorithms/` | 線形探索・二分探索 | [README](a1-search-algorithms/README.md) |
+| A1 | 線形探索と二分探索の性能比較 | `a1-search-algorithms/` | 線形探索・二分探索・探索回数・ソートを含めた探索戦略と損益分岐点（統合 Notebook [`A1_search_algorithms_starter.ipynb`](a1-search-algorithms/A1_search_algorithms_starter.ipynb)） | [README](a1-search-algorithms/README.md) |
 | A2 | 基本的なソートアルゴリズムの性能比較 | `a2-sorting-algorithms/` | バブルソート・選択ソート・挿入ソート | [README](a2-sorting-algorithms/README.md) |
 | A3 | スタックの実装方式と処理性能の比較 | `a3-stack-implementations/` | 固定長スタック（リスト）・deque 版スタック | [README](a3-stack-implementations/README.md) |
 | A4 | キューの実装方式と処理性能の比較 | `a4-queue-implementations/` | 固定長キュー（リングバッファ）・deque 版キュー | [README](a4-queue-implementations/README.md) |
+
+**A1 について：** A1「線形探索と二分探索の性能比較」は、1 つの Notebook（[`a1-search-algorithms/A1_search_algorithms_starter.ipynb`](a1-search-algorithms/A1_search_algorithms_starter.ipynb)）で進める自己完結型の教材です。教科書のサンプルコードは不要です。
+学生は Notebook の中で、探索回数つきの線形探索・二分探索、二分探索の最悪の探索回数、多数の探索の集計、ソートを含めた探索戦略の総時間と損益分岐点（必須 6 関数）を実装し、
+理論値と実測値の比較・データ条件による違い・探索戦略の比較を行います。lower/upper bound・範囲検索・補間探索・ジャンプ探索は選択課題、チーム独自開発は必須です。
 
 ### Team B：パズル・問題解決
 
@@ -123,7 +127,7 @@ Programming Lab 2026 の Team Project 1 で使う starter code（研究の出発
 
 | Topic | 研究テーマ | 概念難易度 | 実装難易度 | 総合負荷 |
 |---|---|---|---|---|
-| A1 | 線形探索と二分探索の性能比較 | ★★☆☆☆ | ★★☆☆☆ | ★★☆☆☆ |
+| A1 | 線形探索と二分探索の性能比較 ※7 | ★★☆☆☆ | ★★☆☆☆ | ★★★☆☆ |
 | A2 | 基本的なソートアルゴリズムの性能比較 | ★★☆☆☆ | ★★☆☆☆ | ★★☆☆☆ |
 | A3 | スタックの実装方式と処理性能の比較 | ★☆☆☆☆ | ★★☆☆☆ | ★★☆☆☆ |
 | A4 | キューの実装方式と処理性能の比較 | ★★☆☆☆ | ★★☆☆☆ | ★★☆☆☆ |
@@ -154,6 +158,7 @@ Programming Lab 2026 の Team Project 1 で使う starter code（研究の出発
 ※4 B1 は Core Research の代わりに、Level 1（BFS までの 5 関数）と Level 2 の必須課題（深さ制限付き DFS・深さごとの状態数・性能の比較）を基準にしています。
 ※5 C2 は Core Research の代わりに、Level 1（10 関数）・Level 2 の必須 4 関数・チーム独自開発（必須）を基準にしています。
 ※6 C4 は Core Research の代わりに、必須の 12 関数（ハッシュチェーン 8・Proof of Work 3・Merkle Root 1）・改ざん検出実験・PoW と Merkle Tree の計算量の比較・チーム独自開発（必須）を基準にしています。
+※7 A1 は、基本的な探索アルゴリズムの概念・実装難易度は比較的低いが、前処理（ソート）を含む性能比較、損益分岐点の分析、独自の研究仮説による開発を必須とするため、総合負荷を中程度としています。
 
 ### この表の読み方
 
@@ -168,12 +173,12 @@ Python 3 を使います。各トピックのディレクトリに移動して�
 
 ```bash
 git clone <このリポジトリの URL>
-cd programming-lab-2026-team-project-1-starter/a1-search-algorithms   # 担当トピックに移動
+cd programming-lab-2026-team-project-1-starter/a2-sorting-algorithms   # 担当トピックに移動
 
 python3 starter.py
 ```
 
-トピックによっては `benchmark.py`・`experiments.py` などもあります。詳しくは各トピックの `README.md` を参照してください。
+トピックによっては `benchmark.py`・`experiments.py` などもあります。A1・B1・C2・C4 は統合 Notebook（`*.ipynb`）を中心に進めます（A1・C2・C4 には `starter.py` がありません）。詳しくは各トピックの `README.md` を参照してください。
 
 ## 6. Google Colab Notebook の利用方法
 
@@ -225,12 +230,12 @@ python3 -m unittest discover -s tests -v
 <トピックのディレクトリ>/textbook/<ファイル名>.py
 ```
 
-例：原本の `chap03/bsearch.py` → `a1-search-algorithms/textbook/bsearch.py`
+例：原本の `chap06/bubble_sort1.py` → `a2-sorting-algorithms/textbook/bubble_sort1.py`
 
-各トピックのコードは `from textbook.bsearch import bin_search` のように import します。この配置にすれば、コードを変更せずに実行できます。
+各トピックのコードは `from textbook.bubble_sort1 import bubble_sort` のように import します。この配置にすれば、コードを変更せずに実行できます。
 トピックごとに必要なファイルの一覧・コピーのコマンド例・確認方法は、各トピックの `README.md` の「教科書サンプルコードの準備（GitHub から clone した場合）」にあります。
 
-教科書のコードを使わないトピック（B1・B2・C2・C4・D1・D2・F5）では、配置しなくても `starter.py` と unittest を実行できます。
+教科書のコードを使わないトピック（A1・B1・B2・C2・C4・D1・D2・F5）では、配置しなくても `starter.py` または統合 Notebook と unittest を実行できます。
 
 ## 12. 著作権上の注意
 
