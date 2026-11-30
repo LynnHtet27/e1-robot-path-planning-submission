@@ -18,3 +18,12 @@ Thumbs.db
 
 # Editors
 .idea/
+
+# ---- A-1 統合 Starter（2026-11 改訂で追加）----
+# 教員用の参照実装・誤りの例（学生に配布しない。Git 管理外）
+solutions/
+# 学生配布物（scripts/build_student_package.py で作る）
+dist/
+*.zip
+# 実験結果（各チームが作る）
+results/
