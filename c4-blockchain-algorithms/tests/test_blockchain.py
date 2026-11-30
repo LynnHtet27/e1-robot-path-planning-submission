@@ -1,106 +1,168 @@
-# C4：簡易ブロックチェーンのテスト
+"""C-4：Level 1（ハッシュ計算・ブロック・チェーンの検証・改ざん）のテスト
+
+Notebook の学生実装課題の関数をテストする（Notebook を保存してから実行）。
+実行（c4-blockchain-algorithms ディレクトリで）:  python -m unittest tests.test_blockchain -v
+期待値は、hashlib で別に計算した値と、壊し方から決めた Tiny データの結果（data/tiny/expected_results.json）。
+"""
 
 import copy
 import unittest
 
-import blockchain
+import bcdata
+from tests.notebook_tasks import student
 
-DATA = ["Alice -> Bob : 10", "Bob -> Carol : 4", "Carol -> Dave : 2"]
+EXPECTED = bcdata.load_json("expected_results")
+VALID = bcdata.load_json("chain_valid")
+TXS = bcdata.load_json("transactions_tiny")
+L1_CHAINS = ["chain_valid", "chain_tampered_amount", "chain_tampered_rehash_one", "chain_tampered_rehash_all",
+             "chain_bad_previous_hash", "chain_bad_index", "chain_missing_field", "chain_wrong_type", "chain_bad_genesis",
+             "chain_deleted_block", "chain_swapped_blocks", "chain_pow_d2", "chain_pow_bad_nonce", "chain_pow_low_difficulty"]
 
 
-class TestBlockchain(unittest.TestCase):
+class TestBlockHash(unittest.TestCase):
 
-    def setUp(self):
-        self.chain = blockchain.create_chain(DATA)
+    def test_genesis_value(self):
+        block = {"index": 0, "timestamp": "2026-04-01T00:00:00Z", "transactions": [],
+                 "previous_hash": "0" * 64, "nonce": 0, "difficulty": 0}
+        self.assertEqual(student.calculate_block_hash(block), EXPECTED["genesis_hash"])
 
-    def test_genesis_block(self):
-        """1. Genesis Block を正しく生成できる"""
-        genesis = blockchain.create_genesis_block()
-        self.assertEqual(genesis["index"], 0)
-        self.assertEqual(genesis["data"], blockchain.GENESIS_DATA)
-        self.assertEqual(genesis["previous_hash"], "0" * 64)
-        self.assertEqual(len(genesis["hash"]), 64)
-        self.assertTrue(blockchain.is_valid_chain([genesis]))
+    def test_excludes_hash_and_key_order(self):
+        block = copy.deepcopy(VALID[2])
+        stored = block["hash"]
+        self.assertEqual(student.calculate_block_hash(block), stored)
+        block["hash"] = "f" * 64
+        self.assertEqual(student.calculate_block_hash(block), stored)
+        reordered = {k: block[k] for k in reversed(list(block))}
+        self.assertEqual(student.calculate_block_hash(reordered), stored)
 
-    def test_add_block(self):
-        """2. ブロックを追加できる"""
-        chain = [blockchain.create_genesis_block()]
-        block = blockchain.add_block(chain, "Tx X")
+    def test_sensitive_and_not_mutating(self):
+        block = copy.deepcopy(VALID[1])
+        before = copy.deepcopy(block)
+        h = student.calculate_block_hash(block)
+        self.assertEqual(block, before)
+        for field, value in [("index", 9), ("timestamp", "x"), ("previous_hash", "1" * 64), ("nonce", 1), ("difficulty", 1)]:
+            with self.subTest(field=field):
+                self.assertNotEqual(student.calculate_block_hash(dict(block, **{field: value})), h)
+        changed = copy.deepcopy(block)
+        changed["transactions"][0]["amount"] += 1
+        self.assertNotEqual(student.calculate_block_hash(changed), h)
+
+    def test_missing_field(self):
+        block = copy.deepcopy(VALID[1])
+        del block["nonce"]
+        with self.assertRaises(ValueError):
+            student.calculate_block_hash(block)
+
+
+class TestCreate(unittest.TestCase):
+
+    def test_genesis(self):
+        self.assertEqual(student.create_genesis_block(), VALID[0])
+
+    def test_create_block_matches_tiny(self):
+        chain = [VALID[0]]
+        for i in range(1, 5):
+            block = student.create_block(chain[-1], TXS[3 * (i - 1):3 * i], bcdata.block_timestamp(i))
+            self.assertEqual(block, VALID[i])
+            chain.append(block)
+
+    def test_copy_and_errors(self):
+        txs = copy.deepcopy(TXS[:2])
+        prev = copy.deepcopy(VALID[0])
+        block = student.create_block(prev, txs, "t")
+        txs[0]["amount"] = 999
+        txs.append({"tx_id": "X"})
+        self.assertEqual(len(block["transactions"]), 2)
+        self.assertNotEqual(block["transactions"][0]["amount"], 999)
+        self.assertEqual(prev, VALID[0])
+        self.assertEqual((block["index"], block["nonce"], block["difficulty"]), (1, 0, 0))
+        for args in [(VALID[0], "T1", "t"), (VALID[0], [], 123)]:
+            with self.subTest(args=args[1:]), self.assertRaises(ValueError):
+                student.create_block(*args)
+
+
+class TestAppend(unittest.TestCase):
+
+    def test_append(self):
+        chain = VALID[:2]
+        result = student.append_block(chain, VALID[2])
+        self.assertEqual(result, VALID[:3])
         self.assertEqual(len(chain), 2)
-        self.assertIs(chain[-1], block)
-        self.assertEqual(block["index"], 1)
-        self.assertEqual(block["data"], "Tx X")
-        self.assertEqual(len(self.chain), 4)
+        self.assertIsNot(result, chain)
 
-    def test_previous_hash_links(self):
-        """3. previous_hash が直前のブロックの hash と一致する"""
-        for i in range(1, len(self.chain)):
-            self.assertEqual(self.chain[i]["previous_hash"], self.chain[i - 1]["hash"])
+    def test_errors(self):
+        bad_hash = dict(VALID[2], hash="0" * 64)
+        for chain, block in [([], VALID[0]), (VALID[:2], VALID[3]), (VALID[:2], dict(VALID[2], index=7)), (VALID[:2], bad_hash)]:
+            with self.subTest(index=block.get("index")), self.assertRaises(ValueError):
+                student.append_block(chain, block)
 
-    def test_valid_chain(self):
-        """4. 正常なチェーンを検証できる"""
-        self.assertTrue(blockchain.is_valid_chain(self.chain))
-        self.assertEqual(blockchain.find_problems(self.chain), [])
 
-    def test_detect_data_tampering(self):
-        """5. データの改ざんを検出できる（改ざんしたブロックの hash 不一致）"""
-        tampered = blockchain.tamper_data(self.chain, 2, "Bob -> Carol : 400")
-        self.assertFalse(blockchain.is_valid_chain(tampered))
-        positions = [i for i, _ in blockchain.find_problems(tampered)]
-        self.assertEqual(positions, [2])
+class TestValidate(unittest.TestCase):
 
-    def test_detect_data_tampering_with_rehash(self):
-        """改ざんしたブロックの hash だけを計算し直すと、次のブロックとのつながりで検出される"""
-        tampered = blockchain.tamper_data(self.chain, 1, "Alice -> Bob : 1000")
-        block = tampered[1]
-        block["hash"] = blockchain.compute_hash(block["index"], block["data"], block["previous_hash"])
-        positions = [i for i, _ in blockchain.find_problems(tampered)]
-        self.assertEqual(positions, [2])
+    def test_validate_block(self):
+        for block in VALID:
+            self.assertIs(student.validate_block(block), True)
+        self.assertIs(student.validate_block(bcdata.load_json("chain_tampered_amount")[2]), False)
+        self.assertIs(student.validate_block(bcdata.load_json("chain_missing_field")[1]), False)
+        self.assertIs(student.validate_block(bcdata.load_json("chain_wrong_type")[1]), False)
+        for bad in [dict(VALID[1], index=True), dict(VALID[1], nonce=-1), dict(VALID[1], difficulty=65),
+                    dict(VALID[1], previous_hash="abc"), dict(VALID[1], transactions="x"), "block", None]:
+            with self.subTest(bad=str(bad)[:30]):
+                self.assertIs(student.validate_block(bad), False)
 
-    def test_detect_previous_hash_tampering(self):
-        """6. previous_hash の改ざんを検出できる"""
-        tampered = copy.deepcopy(self.chain)
-        tampered[2]["previous_hash"] = "f" * 64
-        self.assertFalse(blockchain.is_valid_chain(tampered))
-        messages = [m for _, m in blockchain.find_problems(tampered)]
-        self.assertTrue(any("previous_hash" in m for m in messages))
+    def test_validate_chain_tiny(self):
+        for name in L1_CHAINS:
+            with self.subTest(chain=name):
+                self.assertIs(student.validate_chain(bcdata.load_json(name)), EXPECTED[name]["validate_chain"])
 
-    def test_detect_index_mismatch(self):
-        """7. index の不整合を検出できる（ブロックの入れ替え・欠落）"""
-        swapped = copy.deepcopy(self.chain)
-        swapped[1], swapped[2] = swapped[2], swapped[1]
-        self.assertFalse(blockchain.is_valid_chain(swapped))
-        missing = copy.deepcopy(self.chain)
-        del missing[1]
-        self.assertFalse(blockchain.is_valid_chain(missing))
-        renumbered = copy.deepcopy(self.chain)
-        renumbered[3]["index"] = 7
-        self.assertTrue(any("index" in m for _, m in blockchain.find_problems(renumbered)))
+    def test_validate_chain_edges(self):
+        self.assertIs(student.validate_chain([]), False)
+        self.assertIs(student.validate_chain([VALID[0]]), True)
+        self.assertIs(student.validate_chain(VALID[1:]), False)          # Genesis がない
+        self.assertIs(student.validate_chain(VALID[:-1]), True)          # 最後を削除しても内部の検証は通る（限界）
+        last_changed = copy.deepcopy(VALID)
+        last_changed[-1]["transactions"][0]["amount"] = 1                 # 最後のブロックだけ変える
+        self.assertIs(student.validate_chain(last_changed), False)
+        first_changed = copy.deepcopy(VALID)
+        first_changed[1]["transactions"][0]["amount"] = 1
+        self.assertIs(student.validate_chain(first_changed), False)
 
-    def test_bad_genesis_and_empty_chain(self):
-        """Genesis Block の形式違いと、空のチェーンを検出する"""
-        bad = copy.deepcopy(self.chain)
-        bad[0] = blockchain.make_block(0, "Genesis Block", "1" * 64)
-        self.assertFalse(blockchain.is_valid_chain(bad))
-        self.assertFalse(blockchain.is_valid_chain([]))
+    def test_find_invalid_blocks(self):
+        for name in L1_CHAINS:
+            with self.subTest(chain=name):
+                self.assertEqual(student.find_invalid_blocks(bcdata.load_json(name)), EXPECTED[name]["find_invalid_blocks"])
+        self.assertEqual(student.find_invalid_blocks([]), [])
+        chain = copy.deepcopy(VALID)
+        before = copy.deepcopy(chain)
+        student.find_invalid_blocks(chain)
+        student.validate_chain(chain)
+        self.assertEqual(chain, before)
 
-    def test_deterministic_hash(self):
-        """8. 同じ入力から同じハッシュ値を生成できる（入力が少しでも違えば別の値）"""
-        h1 = blockchain.compute_hash(1, "Tx", "0" * 64)
-        h2 = blockchain.compute_hash(1, "Tx", "0" * 64)
-        self.assertEqual(h1, h2)
-        self.assertNotEqual(h1, blockchain.compute_hash(1, "Tx ", "0" * 64))
-        self.assertNotEqual(h1, blockchain.compute_hash(2, "Tx", "0" * 64))
-        self.assertEqual(blockchain.create_chain(DATA), blockchain.create_chain(DATA))
-        # 単純な文字列連結では区別できない組合せも、別のハッシュ値になる
-        self.assertNotEqual(blockchain.compute_hash(1, "23", "x"), blockchain.compute_hash(12, "3", "x"))
 
-    def test_original_unchanged(self):
-        """9. 元のチェーンを変更せずに改ざん実験できる"""
-        backup = copy.deepcopy(self.chain)
-        blockchain.tamper_data(self.chain, 1, "changed")
-        self.assertEqual(self.chain, backup)
-        self.assertTrue(blockchain.is_valid_chain(self.chain))
+class TestRehash(unittest.TestCase):
+
+    def test_rehash_from(self):
+        tampered = bcdata.load_json("chain_tampered_amount")
+        before = copy.deepcopy(tampered)
+        self.assertEqual(student.rehash_from(tampered, 2), bcdata.load_json("chain_tampered_rehash_all"))
+        self.assertEqual(tampered, before)
+        self.assertEqual(student.find_invalid_blocks(student.rehash_from(tampered, 4)), [2])
+        self.assertEqual(student.rehash_from(VALID, 0), VALID)
+        for position in (-1, 5, "2"):
+            with self.subTest(position=position), self.assertRaises(ValueError):
+                student.rehash_from(VALID, position)
+
+
+class TestFindTransaction(unittest.TestCase):
+    """C4-L1-9（選択）"""
+
+    def test_find_transaction(self):
+        self.assertEqual(student.find_transaction(VALID, "T00004"), (2, TXS[3]))
+        self.assertEqual(student.find_transaction(VALID, "T00012"), (4, TXS[11]))
+        self.assertIsNone(student.find_transaction(VALID, "T99999"))
+        found = student.find_transaction(VALID, "T00001")
+        found[1]["amount"] = 0
+        self.assertEqual(VALID[1]["transactions"][0], TXS[0])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,95 @@
+[
+ {
+  "index": 0,
+  "timestamp": "2026-04-01T00:00:00Z",
+  "transactions": [],
+  "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "nonce": 0,
+  "difficulty": 0,
+  "hash": "eec91823e4a06b166367d100947591da43a2b89a4a8e5bc2adf532b2b28211ce"
+ },
+ {
+  "index": 1,
+  "timestamp": "2026-04-01T01:00:00Z",
+  "transactions": [
+   {
+    "tx_id": "T00001",
+    "sender": "heidi",
+    "receiver": "grace",
+    "amount": 72
+   },
+   {
+    "tx_id": "T00002",
+    "sender": "heidi",
+    "receiver": "dave",
+    "amount": 66
+   },
+   {
+    "tx_id": "T00003",
+    "sender": "dave",
+    "receiver": "bob",
+    "amount": 66
+   }
+  ],
+  "previous_hash": "eec91823e4a06b166367d100947591da43a2b89a4a8e5bc2adf532b2b28211ce",
+  "nonce": 304,
+  "difficulty": 2,
+  "hash": "0080b991f78d51fc84b009a787922d8f20bc96a953da3208fa2459e1c7353423"
+ },
+ {
+  "index": 2,
+  "timestamp": "2026-04-01T02:00:00Z",
+  "transactions": [
+   {
+    "tx_id": "T00004",
+    "sender": "heidi",
+    "receiver": "frank",
+    "amount": 999
+   },
+   {
+    "tx_id": "T00005",
+    "sender": "carol",
+    "receiver": "alice",
+    "amount": 58
+   },
+   {
+    "tx_id": "T00006",
+    "sender": "erin",
+    "receiver": "bob",
+    "amount": 12
+   }
+  ],
+  "previous_hash": "0080b991f78d51fc84b009a787922d8f20bc96a953da3208fa2459e1c7353423",
+  "nonce": 2,
+  "difficulty": 1,
+  "hash": "0f0cf1488ef646b4c1721136cf01413c4e0bccdf34b0e5aa30e7c61c2b3fbcc4"
+ },
+ {
+  "index": 3,
+  "timestamp": "2026-04-01T03:00:00Z",
+  "transactions": [
+   {
+    "tx_id": "T00007",
+    "sender": "alice",
+    "receiver": "erin",
+    "amount": 51
+   },
+   {
+    "tx_id": "T00008",
+    "sender": "heidi",
+    "receiver": "frank",
+    "amount": 95
+   },
+   {
+    "tx_id": "T00009",
+    "sender": "carol",
+    "receiver": "erin",
+    "amount": 2
+   }
+  ],
+  "previous_hash": "0f0cf1488ef646b4c1721136cf01413c4e0bccdf34b0e5aa30e7c61c2b3fbcc4",
+  "nonce": 0,
+  "difficulty": 1,
+  "hash": "0d01750eedd96a855dc0e59b79bc5b4143d476822dbbfa80182001222d924b09"
+ }
+]
