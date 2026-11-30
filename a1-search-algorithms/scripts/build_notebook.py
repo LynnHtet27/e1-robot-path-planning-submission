@@ -454,7 +454,7 @@ md("""
 """)
 code("""
 SIZES = [100, 1_000, 10_000, 100_000]     # 【実験条件】N（100 万は明示的な選択実験。下の注意を読む）
-QUERIES = 100                             # 【実験条件】Q（探索成功と失敗を半分ずつ）
+QUERIES = 100                             # 【実験条件】Q（"mixed"：1 回ごとに確率 50% で成功する値を選ぶ）
 
 
 def measure_growth():
@@ -468,14 +468,16 @@ def measure_growth():
         if not (searchbench.check_results(a, keys, lin_results) and searchbench.check_results(a, keys, bin_results)):
             raise ValueError("探索の結果が正しくありません。第3章の関数を直してから測ってください。")
         lin, bi = search_stats(seq_search_count, a, keys), search_stats(bin_search_count, a, keys)
-        rows.append({"N": n, "linear_mean_count": lin["mean_count"], "linear_theory_mixed": 0.5 * (n + 1) / 2 + 0.5 * n,
+        rows.append({"N": n, "hits": lin["found"], "linear_mean_count": lin["mean_count"],
+                     "linear_theory_p": searchdata.linear_expected(n, lin["success_rate"]),
+                     "linear_theory_50": searchdata.linear_expected(n, 0.5),
                      "binary_max_count": bi["max_count"], "binary_worst_theory": binary_worst_count(n),
                      "linear_usec": searchbench.time_queries(seq_search_count, a, keys) * 1e6,
                      "binary_usec": searchbench.time_queries(bin_search_count, a, keys) * 1e6})
     searchbench.print_table(rows)
     ns = [r["N"] for r in rows]
     searchviz.plot_curves({searchviz.label("線形（実測の平均）", "linear measured"): (ns, [r["linear_mean_count"] for r in rows]),
-                           searchviz.label("線形（理論）", "linear theory"): (ns, [r["linear_theory_mixed"] for r in rows]),
+                           searchviz.label("線形（理論・実際の成功率）", "linear theory"): (ns, [r["linear_theory_p"] for r in rows]),
                            searchviz.label("二分（実測の最大）", "binary measured max"): (ns, [r["binary_max_count"] for r in rows]),
                            searchviz.label("二分（理論の最悪）", "binary theory worst"): (ns, [r["binary_worst_theory"] for r in rows])},
                           xlabel="N", ylabel=searchviz.label("探索回数", "count"), title="count", logx=True, logy=True)
@@ -486,13 +488,34 @@ def measure_growth():
 run_if_implemented(measure_growth)
 """)
 md("""
-`linear_theory_mixed` は、成功と失敗が半分ずつのときの線形探索の平均の理論値（成功 (N+1)/2 と失敗 N の平均）です。
+**線形探索の平均の探索回数の理論値**：重複のない N 個から、確率 p で成功する値（成功するときは位置を一様に選ぶ）を探すとき、
+
+E[C] = p × (N+1)/2 + (1 − p) × N　　（p = 0.5 なら (3N+1)/4。例：N = 1,000 で 750.25、N = 100,000 で 75,000.25。0.75N はその近似）
+
+表の `hits` は実際に成功した探索の数、`linear_theory_p` は**実際の成功率 p̂** を入れた理論値、`linear_theory_50` は p = 0.5 の理論値です（`searchdata.linear_expected`）。
+"mixed" は 1 回ごとに確率 50% で成功・失敗を選ぶので、Q = 100 回では成功の数も、成功した値の位置もばらつきます。
+実測の平均と理論値の差が、**成功率のずれ**（`linear_theory_50` と `linear_theory_p` の差）と、**成功した値の位置の偏り**（残りの差）のどちらによるものかを確かめてください。
+重複のあるデータや偏った探索要求（"skewed"）には、この式をそのまま使えません。
 **N = 1,000,000 の実験**は、線形探索だけで数秒〜数十秒かかるので自動では実行しません。行うときは `SIZES` に加え、`searchbench.check_work` の `limit` を意識して Q を小さくしてください。
 
 **【考察課題】**
 - N が 10 倍になると、線形探索と二分探索の探索回数・時間はそれぞれ約何倍になったか。O(N)・O(log N) と比べる。
 - 二分探索の最大の探索回数は、⌊log₂N⌋ + 1 と一致したか。log₂N そのものと比べるとどうか。
 - 探索回数の比と、実行時間の比は同じか。違うなら、その理由（1 回あたりの処理の重さ、Python の実行のしくみなど）を考える。
+""")
+
+md(f"{TEACHER} **理論値の式そのものを確かめる**（小さい N で、すべての値を 1 回ずつ探す。ばらつきがないので理論値と完全に一致するはず）")
+code("""
+def verify_linear_formula(n=1000):
+    a = searchdata.sorted_unique(n)
+    all_hits = search_stats(seq_search_count, a, list(a))                     # 成功：すべての位置を 1 回ずつ
+    all_miss = search_stats(seq_search_count, a, [x + 1 for x in a])          # 失敗：奇数（必ず失敗）
+    both = search_stats(seq_search_count, a, list(a) + [x + 1 for x in a])    # 成功と失敗をちょうど半分ずつ
+    print(f"N = {n}：成功の平均 {all_hits['mean_count']}（理論 (N+1)/2 = {(n + 1) / 2}）、失敗 {all_miss['mean_count']}（理論 N = {n}）、"
+          f"半分ずつ {both['mean_count']}（理論 (3N+1)/4 = {searchdata.linear_expected(n, 0.5)}）")
+
+
+run_if_implemented(verify_linear_formula)
 """)
 
 # ======================================================================
@@ -583,7 +606,7 @@ def compare_strategies():
             totals.append({"N": n, "Q": q, "A_predicted_ms": predicted[0] * 1e3, "A_measured_ms": measured["a_total"] * 1e3,
                            "B_predicted_ms": predicted[1] * 1e3, "B_measured_ms": measured["b_total"] * 1e3,
                            "faster": "A" if measured["a_total"] < measured["b_total"] else "B"})
-    print("平均の時間から求めた損益分岐点")
+    print("平均の時間から求めた損益分岐点（推定値。t_sort・t_linear・t_binary の測定値から計算したもの）")
     searchbench.print_table(rows)
     print()
     print("Q ごとの総時間（予測 = 平均の時間からの計算、実測 = 実際に Q 回探索した時間）")
@@ -606,6 +629,9 @@ md(f"""
 {THINK}（必須）
 - N が大きくなると、損益分岐点 Q\\* はどう変わったか。「1 回しか探さないならソートしないほうがよい」は正しいか。
 - 予測（平均の時間から計算）と実測の総時間はどのくらい近いか。測定の誤差が大きいと、損益分岐点はどこまで信用できるか。
+- 表の Q\\* は**平均の時間から計算した推定値**です。総時間を実際に測ったのは Q = 1・3・10・30 だけなので、実測から言えるのは「A と B の速さが入れかわるのは、この Q の間のどこか」までです（交差点がちょうど何回かは、この実験だけでは決まりません）。
+- 今回の値は、この PC・この実装（Python の探索関数と C の `sorted()`）・この探索要求での値です。一般的な速度比や、どこでも成り立つ損益分岐点ではありません。
+- `sorted()` の時間には、新しいリストを作る（元のデータをコピーする）時間も含まれています。`list.sort()` を使うとコピーはしないが、元のデータの並びが変わります。
 - この実験では、`sorted()` は C 言語で書かれた速い処理で、線形探索は Python で書いた処理です。**実装のしかた**が損益分岐点にどう影響するか。
 - データが途中で追加・削除される場合や、探索要求の分布が変わる場合、結論はどう変わりそうか。
 """)
@@ -623,11 +649,12 @@ md("""
 | `lower_bound(a, key)` | 昇順の `a` で、**key 以上**になる最初の位置（0〜N）。すべて key より小さければ N |
 | `upper_bound(a, key)` | 昇順の `a` で、**key より大きく**なる最初の位置（0〜N） |
 | `range_search(a, low, high)` | low 以上 high 以下の値を、昇順のリストで返す（`low > high` なら `[]`）。境界を求めるのは O(log N)、K 件を取り出すので全体は **O(log N + K)** |
-| `interpolation_search_count(a, key)` | 補間探索：値の大きさから位置を見積もる。`(添字, 探索回数)`。平均 O(log log N) は**値が一様に分布している**などの仮定のもとでの結果 |
-| `jump_search_count(a, key)` | ジャンプ探索：√N 個ずつ飛んで範囲を見つけ、その中を線形探索する。`(添字, 探索回数)` |
+| `interpolation_search_count(a, key)` | 補間探索：値の大きさから位置を見積もる。`(添字, 探索回数)`。平均 O(log log N) は**値が一様に分布している**などの仮定のもとでの結果で、値が偏っていると最悪 O(N)。範囲の両端が同じ値のときは 0 で割らないようにする |
+| `jump_search_count(a, key)` | ジャンプ探索：√N 個ずつ飛んで範囲を見つけ、その中を線形探索する。`(添字, 探索回数)`。幅を √N にしたとき最悪 O(√N) |
 
 > `lower_bound` と `upper_bound` を使うと、重複した値の個数（`upper_bound − lower_bound`）が求められます。
 > Python の `bisect.bisect_left`・`bisect_right` は結果の確認に使ってよいですが、自分で実装する関数の代わりに使わないでください。
+> `bisect` で**挿入する位置を探す**のは O(log N) ですが、`list.insert` で実際に挿入すると後ろの要素を動かすので O(N) かかります（探すコストと挿入のコストを区別する）。
 """)
 task(3, "A1-L3-1（選択）", "二分探索の変形", '''
 def lower_bound(a, key):
@@ -677,7 +704,7 @@ check("（選択）ジャンプ探索", lambda: [jump_search_count(searchdata.so
 md("""
 **ハッシュ法（`set`・`dict`）との比較**（教員提供の比較。授業のハッシュ法とつながります）：
 `set` の `in` は**平均的には**ほぼ一定の時間ですが、表を作る時間とメモリが必要で、ハッシュ値が衝突しやすい場合には遅くなることがあり、**範囲検索には向きません**。
-「`set`・`dict` の探索は必ず O(1)」とは言えません。
+「`set`・`dict` の探索は必ず O(1)」とは言えません。下の比較は、どちらも C で書かれた標準の処理どうしの比較です。前処理（表を作る・ソート）・メモリ・範囲検索への向き不向きも合わせて考察してください。
 """)
 code("""
 def compare_hash():

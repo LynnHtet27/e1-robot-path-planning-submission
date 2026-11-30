@@ -12,6 +12,7 @@
     "mixed" : 成功と失敗を半分ずつ                     "first"・"middle"・"last" : 先頭・中央・末尾の位置の値
     "skewed": a の一部（先頭から 10% の値）を 80% の確率で選ぶ（探索要求が一部の値に集中する）
   ※「データの値の分布」と「探索する値（位置）の分布」は別のものです。
+  linear_expected(n, p)          : 線形探索の平均の探索回数の理論値 p(N+1)/2 + (1−p)N
 
 すべて合成データで、乱数は seed で固定できる（同じ seed なら同じ結果）。データを作る時間は、探索の時間に含めないこと。
 """
@@ -103,6 +104,15 @@ def load_tiny(name):
 def list_tiny():
     """data/tiny/ にあるデータの名前の一覧"""
     return sorted(p.stem for p in (DATA_DIR / "tiny").glob("*.json"))
+
+
+def linear_expected(n, p):
+    """線形探索の平均の探索回数の理論値 E[C] = p(N+1)/2 + (1−p)N
+    （重複のない n 個、確率 p で成功し、成功するときは位置を一様に選ぶ場合。p = 0.5 なら (3N+1)/4）"""
+    _check_n(n)
+    if not 0 <= p <= 1:
+        raise ValueError("p は 0 以上 1 以下にしてください")
+    return p * (n + 1) / 2 + (1 - p) * n if n else 0.0
 
 
 def linear_theory(n):

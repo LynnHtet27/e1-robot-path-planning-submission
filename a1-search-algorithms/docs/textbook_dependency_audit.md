@@ -32,9 +32,9 @@
 | 出所 | 教員の別リポジトリ `programming-lab-algo`（公開）の同名ファイルとほぼ同じ。違いは冒頭のセル（科目名・授業資料 PDF のページの記述を削除）など |
 | 内容 | 線形探索（while・for）、二分探索（`pl`・`pc`・`pr`）、探索過程の表示、演習、比較回数、比較実験。**完成した `seq_search_count`・`bin_search_count` と同じ処理を含む** |
 | 教科書への依存 | import なし。「資料 p.2 と同じデータ」など授業資料（PDF、`.gitignore` で除外）への言及が一部ある |
-| 対応 | **削除も変更もせず、追跡しないまま残した**。統合 Notebook・配布 ZIP には含めない（Level 1 の答えになるため）。統合 Notebook の第2章で、同じ考え方を短く復習する |
+| 対応 | 教員判断（2026-11-30）により、A-1 の公開リポジトリと配布 ZIP には含めない。通常授業用 Notebook は `programming-lab-algo` で管理する。A-1 用に教員が調整した版（Markdown の一部の修正）は、内容を変えずに**リポジトリの外の教員用保存領域（非公開）**へ移した（SHA-256 先頭 d7d6e1d5c641a01b・fc6abffbdac53480）。統合 Notebook の第2章で、同じ考え方を短く復習する |
 
-教員への確認事項：授業用 Notebook を A-1 のフォルダで公開（コミット）するか、`programming-lab-algo` だけで配布するか。
+programming-lab-algo との違い：A-1 の版は、授業資料 PDF のページ番号への言及を削除し、linear_search の第5節を「発展演習」に変えたもの。コードの違いは docstring 1 か所だけ。
 
 ## 4. 統合 Starter で残したもの・変えたもの
 

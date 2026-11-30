@@ -57,6 +57,12 @@ class TestSearchData(unittest.TestCase):
     def test_theory(self):
         self.assertEqual(searchdata.linear_theory(9)["average_hit"], 5.0)
         self.assertEqual(searchdata.linear_theory(0)["average_hit"], 0.0)
+        self.assertEqual(searchdata.linear_expected(1000, 0.5), 750.25)       # (3N+1)/4
+        self.assertEqual(searchdata.linear_expected(100_000, 0.5), 75_000.25)
+        self.assertEqual(searchdata.linear_expected(9, 1.0), 5.0)
+        self.assertEqual(searchdata.linear_expected(9, 0.0), 9)
+        with self.assertRaises(ValueError):
+            searchdata.linear_expected(9, 1.5)
 
 
 class TestTinyData(unittest.TestCase):

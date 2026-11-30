@@ -8,7 +8,7 @@ Claude Code でこのディレクトリを開発するときのルール。作�
 - **教材の正本は `scripts/build_notebook.py`**（ipynb を直接編集しない。出力を含めずにコミットする）。
 - 学生実装課題（11 関数、必須 6）は **Notebook の中**。セルは「# 【学生実装課題：Level N】A1-…」で始め、関数の定義だけ。必須は選択に依存しないこと。
 - **公開するコードに探索アルゴリズムの完成コードを書かない**。参照実装・誤りの例は `solutions/`（Git 管理外）。
-- 授業用 Notebook（`linear_search.ipynb`・`binary_search.ipynb`）は教員のファイル。削除・変更・コミット・配布物への追加をしない（教員の判断待ち）。
+- 授業用 Notebook（`linear_search.ipynb`・`binary_search.ipynb`）は A-1 の公開ツリー・配布物に含めない（正本は `programming-lab-algo`。教員判断）。
 - 既定の N は 10 万まで。100 万は明示的な選択実験。上限なしの重い実験を書かない。実測していない数値を書かない。
 - 教科書のコードを import しない・配置手順を書かない。
 
