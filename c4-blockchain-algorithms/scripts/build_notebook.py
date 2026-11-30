@@ -768,7 +768,7 @@ POW_MAX_ATTEMPTS = 200_000            # 【実験条件】1 回の上限
 def pow_experiment():
     factory = bcbench.random_block_factory(create_genesis_block, create_block)
     rows = bcbench.run_mining_experiment(mine_block, factory, POW_DIFFICULTIES, POW_TRIALS, POW_MAX_ATTEMPTS, seed=0)
-    bcbench.print_table(rows, ["difficulty", "trials", "success_rate", "censored", "mean_attempts_ok", "sd_attempts_ok",
+    bcbench.print_table(rows, ["difficulty", "trials", "successes", "censored", "total_attempts", "mean_attempts_ok", "sd_attempts_ok",
                                "estimated_expected", "theory_expected", "total_seconds", "hashes_per_sec"])
     bcviz.plot_curves({bcviz.label("実測（推定期待値）", "measured"): ([r["difficulty"] for r in rows], [r["estimated_expected"] for r in rows]),
                        bcviz.label("理論 16^d", "theory 16^d"): ([r["difficulty"] for r in rows], [r["theory_expected"] for r in rows])},
@@ -781,7 +781,12 @@ pow_rows = run_if_implemented(pow_experiment)
 md("""
 **表の読み方**：`estimated_expected` は「総試行回数 ÷ 成功数」で、打ち切りも含めた期待試行回数の推定値です。
 `mean_attempts_ok`（成功した試行だけの平均）は、打ち切りがあると小さめにかたよるので、期待値と同じではありません。
-5 回程度の試行では、理論値と実測が大きくずれることがあります。
+`successes`（成功数）・`censored`（打ち切り数）・`total_attempts`（打ち切りも含めた総試行回数）も記録します。
+
+1 回の試行回数は、成功確率 16⁻ᵈ の**幾何分布**に従うと考えられ、ばらつきがとても大きい（標準偏差は平均と同じくらい）ので、
+5 回程度の試行では、標本平均が理論値 16ᵈ から大きくずれることがあります。**試行数を増やすと、標本平均のばらつきは小さくなります**
+（標本平均の標準誤差は、試行数の平方根に反比例）。試行数を増やす実験は、`POW_TRIALS` を変えて自分で実行してください
+（Run All の時間が増えるので、増やすのは難易度 0〜2 から。難易度 3 は 1 回あたり平均 4,096 回の計算）。
 
 **難易度 4 の追加実験**（自動では実行しません。実行するときは `RUN_DIFFICULTY_4 = True` にします。教員の PC で約 4 秒）
 """)
@@ -856,17 +861,39 @@ check("順番を変えると Root が変わる", lambda: merkle_root(["a", "b", 
 check_raises("3 個 → ValueError", merkle_root, (["a", "b", "c"],), ValueError)
 check_raises("0 個 → ValueError", merkle_root, ([],), ValueError)
 """)
-md(f"{TEACHER} Merkle Tree の理論値（`bcbench.merkle_theory`）。ハッシュ計算の**回数**で、1 回の時間はデータの長さによります。")
+md("""
+## 7.3 Merkle Tree は何を効率化するか（**必須**の理論比較と考察）
+
+N が 2 のべき乗の完全二分木（高さ log₂N）で、**ハッシュ計算の回数**を数えます（1 回の時間はデータの長さによります）。
+
+| 処理 | ハッシュ計算の回数 | 計算量 | 前提 |
+| --- | --- | --- | --- |
+| 葉のハッシュ | N | O(N) | — |
+| 内部ノードのハッシュ | N − 1 | O(N) | — |
+| **Root の構築**（全取引から作り直す場合も同じ） | **2N − 1** | **O(N)** | 全取引が手元にある |
+| **包含証明（Merkle Proof）の検証** | **1 + log₂N**（葉 1 回 ＋ 兄弟と組み合わせて log₂N 回） | **O(log N)** | 信頼できる Root と、log₂N 個の兄弟ハッシュ（Proof）がある |
+| 1 件の取引の更新（既存の木を保持している場合） | 1 + log₂N（その葉から Root までだけ計算し直す） | O(log N) | 木の全部の段を保持している |
+| Proof の生成 | 保持している木から兄弟を読み出すだけなら 0 回。木を保持していなければ、作り直すため 2N − 1 回 | 木の持ち方による | — |
+
+- **効率化されるのは「1 件の取引が含まれているかの確認」**です。全取引を受け取って Root を作り直す（O(N)）代わりに、log₂N 個のハッシュ（Proof）だけで確かめられます（O(log N)）。
+- **N が 2 のべき乗でない場合**は、奇数個の段をどう処理するか（最後を複製する・そのまま上に上げる など）の規則で回数が変わるので、2N − 1 をそのまま使えません（選択課題 L3-4）。
+- Merkle Root が一致して保証されるのは「Root を作ったときの取引の集まりと**同じ**（変更・追加・削除・順番の入れかえがない）」ことです。
+  Proof は「この取引が**信頼できる Root** の木に含まれる」ことを示すだけで、取引の内容が正しいこと（妥当性）や送信者が本人であること（真正性）は示しません。Root そのものが偽物なら意味がありません。
+""")
+md(f"{TEACHER} 理論値の表（`bcbench.merkle_theory`）。これは**理論値**で、測った時間ではありません（実測は第8章の Benchmark 5）。")
 code("""
-bcbench.print_table([bcbench.merkle_theory(n) for n in [4, 1024, 1_048_576]],
-                    ["n", "height", "hashes_build", "proof_hashes", "hashes_verify_proof", "hashes_verify_all", "proof_bytes"])
+bcbench.print_table([bcbench.merkle_theory(n) for n in [4, 16, 64, 256, 1024, 1_048_576]],
+                    ["n", "height", "leaves", "internal_nodes", "hashes_build", "hashes_verify_proof", "hashes_update", "proof_bytes"])
+""")
+md(f"""
+{THINK}（**必須**）
+1. Merkle Root の構築に必要なハッシュ計算の回数は、N が増えるとどう変わるか（表の `hashes_build`）。
+2. 全取引から Root を計算し直す方法と、包含証明で 1 件を検証する方法では、計算量がどう違うか（N = 1,048,576 の場合を例に）。
+3. なぜ Merkle Tree を使うと、1 件の取引の検証を効率化できるのか（木の高さと Proof の長さの関係から）。
+4. Merkle Root が一致すると、何が保証され、何が保証されないか（妥当性・真正性・Root の信頼）。
 """)
 md("""
-> **注意**：Proof の検証が O(log N) でも、木を作るには全部の葉を計算するので O(N) です。また Merkle Proof は「この取引が、**信頼できる Root** の木に含まれる」ことを示すだけで、
-> 取引の内容が正しいことや送信者が本人であることは示しません。Root そのものが偽物なら意味がありません。
-""")
-md("""
-## 7.3 選択課題（Level 1・3）
+## 7.4 選択課題（Level 1・3）
 
 **選択課題は 1 つ以上を選んで取り組みます。取り組まなくても、第8章の必須の実験は実行できます。**
 """)
@@ -983,7 +1010,13 @@ def benchmark_chain_length():
 
 run_if_implemented(benchmark_chain_length)
 """)
-md(f"{EXPERIMENT} **Benchmark 2：ブロックの大きさとハッシュ計算時間**（1 ブロックの取引数を変える。ブロックを作る時間は含めない）")
+md(f"""
+{EXPERIMENT} **Benchmark 2：ブロックの大きさとハッシュ計算時間**（1 ブロックの取引数を変える。ブロックを作る時間は含めない）
+
+- 測っているのは `calculate_block_hash` 全体の時間です。**シリアライズ（JSON への変換）と SHA-256 の両方**を含み、SHA-256 だけの速さではありません。
+- `block_json_bytes` は**ブロック全体（hash を含む）の JSON のバイト数**で、大きさの目安です。実際にハッシュされるバイト数（hash を除いた 6 フィールド）とは少し違います（hash の分、約 80 バイト多い）。
+- `usec_per_kb` は「`calculate_block_hash` の時間 ÷ `block_json_bytes`」を 1 KB あたりにした目安です。
+""")
 code("""
 TX_PER_BLOCK = [1, 10, 100, 1000]     # 【実験条件】
 
@@ -995,7 +1028,7 @@ def benchmark_block_size():
         block = create_block(genesis, bcdata.generate_transactions(k, seed=2), bcdata.block_timestamp(1))
         size = len(bcdata.canonical_json(block).encode("utf-8"))      # ブロック全体（hash を含む）の JSON のバイト数（目安）
         _, seconds = bcbench.timed(calculate_block_hash, block, repeat=7)
-        rows.append({"tx_per_block": k, "bytes": size, "median_sec": seconds, "usec_per_kb": seconds / size * 1024 * 1e6})
+        rows.append({"tx_per_block": k, "block_json_bytes": size, "median_sec": seconds, "usec_per_kb": seconds / size * 1024 * 1e6})
     bcbench.print_table(rows)
 
 

@@ -32,7 +32,8 @@ class TestMiningExperiment(unittest.TestCase):
         ks = {0: 10, 1: 30, 2: 500}                               # seed ごとの試行回数
         rows = bcbench.run_mining_experiment(fake_mine, lambda s: {"k": ks[s]}, [1], 3, 100, seed=0)
         row = rows[0]
-        self.assertEqual((row["difficulty"], row["trials"], row["censored"]), (1, 3, 1))
+        self.assertEqual((row["difficulty"], row["trials"], row["successes"], row["censored"]), (1, 3, 2, 1))
+        self.assertEqual(row["total_attempts"], 10 + 30 + 100)
         self.assertAlmostEqual(row["success_rate"], 2 / 3)
         self.assertEqual(row["mean_attempts_ok"], 20)             # 成功した 10・30 の平均（打ち切りの分は入らない）
         self.assertEqual(row["estimated_expected"], (10 + 30 + 100) / 2)   # 打ち切りも含めた推定値
@@ -68,10 +69,18 @@ class TestBenchTools(unittest.TestCase):
 
     def test_merkle_theory(self):
         t = bcbench.merkle_theory(1024)
-        self.assertEqual((t["height"], t["hashes_build"], t["hashes_verify_proof"], t["proof_bytes"]), (10, 2047, 11, 320))
-        self.assertEqual(bcbench.merkle_theory(1)["height"], 0)
-        with self.assertRaises(ValueError):
-            bcbench.merkle_theory(6)
+        self.assertEqual((t["height"], t["leaves"], t["internal_nodes"], t["hashes_build"], t["hashes_verify_proof"],
+                          t["hashes_update"], t["proof_bytes"]), (10, 1024, 1023, 2047, 11, 11, 320))
+        for n in (4, 16, 64, 256):
+            with self.subTest(n=n):
+                t = bcbench.merkle_theory(n)
+                self.assertEqual(t["hashes_build"], t["leaves"] + t["internal_nodes"])
+                self.assertEqual(2 ** t["height"], n)
+        one = bcbench.merkle_theory(1)                                   # N = 1：葉が Root、Proof は空
+        self.assertEqual((one["height"], one["hashes_build"], one["hashes_verify_proof"], one["proof_bytes"]), (0, 1, 1, 0))
+        for bad in (0, 6, 12, -4, 2.0):                                  # 0 個・2 のべき乗でない数は扱わない
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                bcbench.merkle_theory(bad)
 
 
 class TestCheck(unittest.TestCase):

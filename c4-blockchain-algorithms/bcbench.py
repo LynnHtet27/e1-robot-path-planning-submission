@@ -84,7 +84,9 @@ def run_mining_experiment(mine_func, block_factory, difficulties, trials, max_at
 
     block_factory(trial_seed) : 試行ごとに内容の違うブロックを作る関数（seed + 試行番号を渡す）
     戻り値：難易度ごとの行（dict）のリスト
-      success_rate        成功した割合（max_attempts 以内に見つかった割合）
+      successes           成功数（max_attempts 以内に見つかった試行の数）
+      success_rate        成功した割合
+      total_attempts      打ち切りも含めた総試行回数
       censored            打ち切り（max_attempts に達して見つからなかった）回数。**「解がない」という意味ではない**
       mean_attempts_ok    成功した試行だけの試行回数の平均（打ち切りがあると小さめにかたよる）
       estimated_expected  総試行回数 ÷ 成功数（打ち切りも含めた推定値。成功 0 なら None）
@@ -111,7 +113,8 @@ def run_mining_experiment(mine_func, block_factory, difficulties, trials, max_at
                 censored += 1
         ok = len(attempts_ok)
         rows.append({
-            "difficulty": d, "trials": trials, "success_rate": ok / trials, "censored": censored,
+            "difficulty": d, "trials": trials, "successes": ok, "success_rate": ok / trials, "censored": censored,
+            "total_attempts": total_attempts,
             "mean_attempts_ok": statistics.mean(attempts_ok) if ok else None,
             "median_attempts_ok": statistics.median(attempts_ok) if ok else None,
             "sd_attempts_ok": statistics.stdev(attempts_ok) if ok >= 2 else None,
@@ -134,10 +137,15 @@ def random_block_factory(create_genesis, create_block, tx_per_block=3):
 
 
 def merkle_theory(n):
-    """Merkle Tree（N が 2 のべき乗の完全二分木）の理論値。ハッシュ計算の「回数」で、1 回の時間はデータの長さによる"""
+    """Merkle Tree（N が 2 のべき乗の完全二分木）の理論値。ハッシュ計算の「回数」で、1 回の時間はデータの長さによる
+
+    hashes_build = 2N − 1（葉 N ＋ 内部ノード N − 1）、hashes_verify_proof = 1 + log2 N（葉 1 ＋ 兄弟と組み合わせる log2 N）、
+    hashes_update = 1 + log2 N（既存の木を保持しているとき、1 件の葉から Root まで）。
+    N が 2 のべき乗でない場合は奇数個の段の処理規則で回数が変わるので、この関数は ValueError にする。
+    """
     if not isinstance(n, int) or n < 1 or n & (n - 1):
         raise ValueError("N は 1, 2, 4, 8, ...（2 のべき乗）にしてください")
     height = n.bit_length() - 1
     return {"n": n, "height": height, "leaves": n, "internal_nodes": n - 1, "total_nodes": 2 * n - 1,
-            "hashes_build": 2 * n - 1, "proof_hashes": height, "hashes_verify_proof": 1 + height,
+            "hashes_build": 2 * n - 1, "proof_hashes": height, "hashes_verify_proof": 1 + height, "hashes_update": 1 + height,
             "hashes_verify_all": 2 * n - 1, "proof_bytes": 32 * height}

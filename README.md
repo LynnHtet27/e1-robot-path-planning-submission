@@ -73,7 +73,7 @@ Programming Lab 2026 の Team Project 1 で使う starter code（研究の出発
 **C4 について：** C4「ブロックチェーンの仕組みと計算量」は、1 つの Notebook（[`c4-blockchain-algorithms/C4_blockchain_starter.ipynb`](c4-blockchain-algorithms/C4_blockchain_starter.ipynb)）で進める自己完結型の教材です。
 ブロックチェーンを暗号資産としてではなく、データの整合性を確かめるデータ構造として扱い、すべてローカルの合成データでシミュレーションします。
 学生は Notebook の中で、ブロックのハッシュ計算・チェーンの構築と検証・改ざん箇所の検出（Level 1、必須）と、**Proof of Work**（条件・上限付きのマイニング・検証）と Merkle Root（Level 2、必須）を実装し、
-改ざん検出の実験、PoW の難易度と計算コスト（理論値 16ᵈ との比較）、検証時間の Benchmark を行います。Merkle Proof などは選択課題、チーム独自開発は必須です。
+改ざん検出の実験、PoW の難易度と計算コスト（理論値 16ᵈ との比較）、Merkle Tree の計算量（Root の構築 O(N) と包含証明の検証 O(log N)）の比較、検証時間の Benchmark を行います。Merkle Proof などは選択課題、チーム独自開発は必須です。
 **教科書サンプルコードは不要です**（必要なパッケージは ipykernel と matplotlib だけ）。始め方は [C4 の README](c4-blockchain-algorithms/README.md)、課題は [TASKS.md](c4-blockchain-algorithms/TASKS.md) を読んでください。
 
 ### Team D：社会インフラ・最適化
@@ -132,7 +132,7 @@ Programming Lab 2026 の Team Project 1 で使う starter code（研究の出発
 | C1 | サイバー攻撃の検出（担当する 1 テーマ）※3 | ★★☆☆☆ | ★★☆☆☆ | ★★★☆☆ |
 | C2 | サイバー攻撃・障害に強いネットワーク構造の設計 ※5 | ★★★☆☆ | ★★★☆☆ | ★★★☆☆ |
 | C3 | RSA 暗号の仕組みと計算量 | ★★★★☆ | ★★☆☆☆ | ★★★☆☆ |
-| C4 | ブロックチェーンの仕組みと計算量 | ★★★☆☆ | ★★☆☆☆ | ★★★☆☆ |
+| C4 | ブロックチェーンの仕組みと計算量 ※6 | ★★★☆☆ | ★★★☆☆ | ★★★☆☆ |
 | C5 | EC サイトの商品検索・在庫管理 | ★★☆☆☆ | ★★☆☆☆ | ★★★☆☆ |
 | D1 | 携帯電話基地局・アンテナの最適配置 | ★★★☆☆ | ★★☆☆☆ | ★★★☆☆ |
 | D2 | 配送ルートの最適化 | ★★★☆☆ | ★★★☆☆ | ★★★★☆ |
@@ -153,6 +153,7 @@ Programming Lab 2026 の Team Project 1 で使う starter code（研究の出発
 ※3 C1 は Core Research の代わりに、Level 1（必須）とチーム独自の機能開発（必須）を基準にしています。5 テーマのどれを選んでも、作業量はほぼ同じになるように作っています。
 ※4 B1 は Core Research の代わりに、Level 1（BFS までの 5 関数）と Level 2 の必須課題（深さ制限付き DFS・深さごとの状態数・性能の比較）を基準にしています。
 ※5 C2 は Core Research の代わりに、Level 1（10 関数）・Level 2 の必須 4 関数・チーム独自開発（必須）を基準にしています。
+※6 C4 は Core Research の代わりに、必須の 12 関数（ハッシュチェーン 8・Proof of Work 3・Merkle Root 1）・改ざん検出実験・PoW と Merkle Tree の計算量の比較・チーム独自開発（必須）を基準にしています。
 
 ### この表の読み方
 

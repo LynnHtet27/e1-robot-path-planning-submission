@@ -112,7 +112,7 @@
 | Level 0 | SHA-256・UTF-8・JSON・決定的なシリアライズ・ブロックの形（予測してから実行） | 全員 | 第1〜2章 |
 | Level 1 | `calculate_block_hash`・`create_genesis_block`・`create_block`・`append_block`・`validate_block`・`validate_chain`・`find_invalid_blocks`・`rehash_from`（8 関数） | **必須** | 第3〜5章 |
 | Level 1 | `find_transaction`（取引の線形探索） | 選択 | 第7章 |
-| Level 2 | `meets_difficulty`・`mine_block`・`validate_pow_chain`（PoW）、`merkle_root`（4 関数） | **必須** | 第6〜7章 |
+| Level 2 | `meets_difficulty`・`mine_block`・`validate_pow_chain`（PoW）、`merkle_root`（4 関数）と、Merkle Tree の計算量の理論比較・考察（第7章 7.3） | **必須** | 第6〜7章 |
 | Level 3 | `remine_from`・`merkle_proof`・`verify_merkle_proof`・`merkle_root_any`（4 関数）、発展課題 | 選択 | 第7章 |
 | 独自開発 | チームで研究課題を決め、実装・実験・考察する | **必須** | 第9章 |
 
