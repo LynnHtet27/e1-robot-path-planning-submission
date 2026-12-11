@@ -580,3 +580,8 @@ python3 -m unittest discover -s tests -v    # テスト
 
 配置した教科書のコードは、リポジトリ直下の `.gitignore` によって Git の追跡対象から除外されます（`git status` に表示されなければ正常です）。
 `git add -f` などで教科書のコードを commit・push しないでください。
+
+## Reproducibility & Repository Notes
+- Starter modules (`grid_map.py`, `search.py`, `visualization.py`, `starter.py`, `tests/*.py`) are left unmodified.
+- Local dependencies (`textbook/fixed_stack.py` and `textbook/fixed_queue.py`) are excluded from Git; place both files under `textbook/` manually before running `starter.py`, `experiments_e1.py`, or `experiments_adv_b.py`.
+- Benchmark scripts committed on `main` (`f05625c`): `experiments_e1.py`, `experiments_adv_b.py`.
